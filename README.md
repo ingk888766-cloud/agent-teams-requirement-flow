@@ -2,7 +2,7 @@
 
 **把一条自然语言需求，变成一份可审批的 SPEC、一张不可绕过的门禁 DAG、一组可交给多智能体团队执行的 Task，以及全过程的证据与度量。**
 
-[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md) · [评测与验证](./docs/EVALUATION.md)
+[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md) · [评测与验证](./docs/EVALUATION.md) · [走查](./docs/WALKTHROUGH.md)
 
 ![pipeline](docs/assets/pipeline.png)
 
