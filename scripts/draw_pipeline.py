@@ -92,7 +92,7 @@ row2 = [
     (XS[3], "7 · 证据", "runs/<ID>/<T>/evidence.md", ["complete 必带 ≥1 个证据文件", "文件必须真实存在", "绑定任务 / 时间 / 执行者"], BLUE, "agent"),
     (XS[2], "8 · DONE", "phase DONE", ["全部 Task 都 DONE", "才把需求置 DONE", "已 DONE 不可回退"], TEAL, "auto"),
     (XS[1], "9 · 度量", "metrics/<ID>.json", ["只从 state + events 现算", "完成度 · 证据数 · 人工/Agent 动作", "门禁拒绝次数 · lead/cycle time"], TEAL, "auto"),
-    (XS[0], "10 · 审计", "reqflow audit <ID>", ["7 项不变量逐条核对", "从事件流重放门禁顺序", "任一失败 → exit 1"], PURPLE, "auto"),
+    (XS[0], "10 · 审计", "reqflow audit <ID>", ["8 项不变量逐条核对", "从事件流重放门禁顺序", "任一失败 → exit 1"], PURPLE, "auto"),
 ]
 for x, tag, path, lines, col, who in row2:
     y = 352

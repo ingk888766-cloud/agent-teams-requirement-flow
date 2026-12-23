@@ -8,9 +8,9 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 23 / pass 23 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 25 / pass 25 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
-| 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（7/7 检查） |
+| 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（8/8 检查） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
 | 演示度量 | `examples/demo/metrics/REQ-001.json` | `completion: 1`, `humanInterventions: 5`, `agentActions: 10`, `gateDenials: 0` |
 | AgentTeams 同步演示 | `node scripts/demo-team-sync.mjs` | `reconciled.completed: ["T1"]`, `skipped: T2(in_progress), T3(pending)`, `phase: DONE`, `auditOk: true` |
@@ -20,13 +20,13 @@
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
 | 代码量 | `src/*.ts`（10 个文件） | 约 1,580 行（无运行时依赖） |
 
-## 2. 测试覆盖（23 个用例）
+## 2. 测试覆盖（25 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
 - **审计（2）**：健康 workspace 通过；篡改 SPEC 或删证据后失败。
 - **AgentTeams 适配（5）**：导出字段与依赖；不带 `--apply`；带 `--apply` 回填 + 证据落盘；乱序（T2 在 T1 前 completed）被拒；不重复完成。
-- **CLI 端到端（2）**：`demo` 全链路（含产物文件存在性）；`init → … → audit` 全链路，`GATE DENIED` 退出码 2，无证据 complete 被拒。
+- **CLI 端到端（4）**：`demo` 全链路（含产物文件存在性）；`init → … → audit` 全链路，`GATE DENIED` 退出码 2，无证据 complete 被拒；`--version`；workspace 锁被占 → busy（exit 1）。
 - **DSH 插件（2）**：mock ctx 注册 + 审批流；门禁拒绝 + 证据必需 + 完成 + audit + metrics + export-team。
 
 ## 3. 与「AI 全自动需求实现流水线」8 条不变的对照
@@ -48,4 +48,4 @@
 - **Jira / GitLab / 日志系统的 MCP 打通**：没有做；由 AgentTeams 与外部 MCP 负责。
 - **DSH web profile 里安装插件**：未测；只在 headless profile 上实测（web profile 是主人在用的环境，未动）。
 - **Windows 之外的运行**：CI 在 ubuntu-latest 上跑过测试、demo、audit（Node 22.18 与 24），通过；未在 macOS 上跑。
-- **并发写**：单位置（单 CLI 进程）模型；没有跨进程锁（`state.json` 原子写、事件追加）。多 agent 并发调用同一 workspace 未做锁。
+- **并发写**：CLI 级 workspace 互斥锁（`.reqflow.lock`，写命令持锁，60 s 过期，`REQFLOW_LOCK_TIMEOUT_MS` 默认 3000 ms，超时 → busy exit 1）；直接调库函数并发未加锁（CLI 是约定的唯一入口）。

@@ -16,11 +16,15 @@
  */
 import {
   appendFileSync,
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readdirSync,
   renameSync,
+  statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
@@ -190,6 +194,46 @@ export function allocateRequirementId(dir: string, prefix = "REQ"): string {
     if (m) max = Math.max(max, Number(m[1]));
   }
   return `${prefix}-${String(max + 1).padStart(3, "0")}`;
+}
+
+/**
+ * Cross-process workspace lock, held by one CLI command for its whole
+ * read-modify-write cycle. A stale lock (older than 60 s) is removed; waiting
+ * is bounded by REQFLOW_LOCK_TIMEOUT_MS (default 3000 ms). The lock file lives
+ * at <workspace>/.reqflow.lock.
+ */
+export function acquireWorkspaceLock(dir: string): () => void {
+  const lockFile = join(dir, ".reqflow.lock");
+  const timeoutMs = Number(process.env.REQFLOW_LOCK_TIMEOUT_MS ?? 3000);
+  const started = Date.now();
+  for (;;) {
+    try {
+      const fd = openSync(lockFile, "wx");
+      writeFileSync(fd, `${process.pid} ${new Date().toISOString()}\n`);
+      closeSync(fd);
+      return () => {
+        try {
+          unlinkSync(lockFile);
+        } catch {
+          /* already gone */
+        }
+      };
+    } catch (e) {
+      if ((e as { code?: string }).code !== "EEXIST") throw e;
+      try {
+        if (Date.now() - statSync(lockFile).mtimeMs > 60_000) {
+          unlinkSync(lockFile);
+          continue;
+        }
+      } catch {
+        /* raced with the holder */
+      }
+      if (Date.now() - started > timeoutMs) {
+        throw new FlowError(`workspace is busy: another reqflow command holds ${lockFile}`, 1);
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
 }
 
 export const REQUIREMENT_ID_RE = /^[A-Z][A-Z0-9]*-\d+$/;

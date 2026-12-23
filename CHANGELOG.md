@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-23
+
+### Added
+
+- **CLI workspace lock** (`<workspace>/.reqflow.lock`): every write command holds it for its whole read-modify-write cycle.
+  Stale lock (60 s) is removed; waiting is bounded by `REQFLOW_LOCK_TIMEOUT_MS` (default 3000 ms) → `workspace is busy` (exit 1).
+- **`audit` 8th check `event-seq`**: event sequence numbers must be contiguous (1..n); catches lost or rewritten audit lines.
+- **`reqflow --version` / `-V`**.
+
+### Tests
+
+- 25 `node:test` cases (was 23): `--version`, workspace-lock busy path.
+
 ## 0.2.0 — 2026-12-23
 
 ### Added

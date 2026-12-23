@@ -10,7 +10,7 @@
 ![release](https://img.shields.io/github/v/release/ingk888766-cloud/agent-teams-requirement-flow)
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 
-`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 23 tests passing
+`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 25 tests passing
 
 ## Why
 
@@ -46,7 +46,7 @@ The adapter maps to AgentTeams' `TeamTask` (export) and reads its `team.json` (r
 
 ```bash
 node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, AgentTeams export
-node --test "test/*.test.ts"                  # 23 tests: DAG, state machine, gates, audit, adapter, plugin, CLI e2e
+node --test "test/*.test.ts"                  # 25 tests: DAG, state machine, gates, audit, adapter, plugin, CLI e2e
 node scripts/demo-team-sync.mjs               # AgentTeams sync demo: export -> team.json -> reconcile -> audit
 npm install -g . && reqflow help              # optional CLI install
 ```
@@ -112,12 +112,12 @@ reconcile-team`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 23
-ℹ pass 23
+ℹ tests 25
+ℹ pass 25
 ℹ fail 0
 ```
 
-`examples/demo` audit: `ok: true` (7/7 checks).
+`examples/demo` audit: `ok: true` (8/8 checks).
 
 ## Roadmap
 

@@ -7,7 +7,9 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   FlowError,
+  acquireWorkspaceLock,
   initWorkspace,
+  isInitialized,
   listRequirementIds,
   loadState,
   readText,
@@ -81,7 +83,9 @@ function has(flags: Record<string, FlagValue>, key: string): boolean {
   return flags[key] === true || typeof flags[key] === "string";
 }
 
-const USAGE = `reqflow — SPEC-gated, DAG-ordered requirement delivery for agent teams
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+
+const USAGE = `reqflow ${pkg.version} — SPEC-gated, DAG-ordered requirement delivery for agent teams
 
 Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
 
@@ -106,6 +110,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
+  --version, -V                                      print the version
   help                                               this text
 
 Every command writes an audit event to context/<ID>/events.jsonl.
@@ -115,11 +120,19 @@ function print(v: unknown): void {
   console.log(JSON.stringify(v, null, 2));
 }
 
+const WRITE_COMMANDS = new Set(["prd", "clarify", "answer", "spec", "plan", "start", "complete", "block", "fail", "reconcile-team"]);
+
 export function runCli(argv: string[]): number {
+  if (argv[0] === "--version" || argv[0] === "-V") {
+    process.stdout.write(pkg.version + "\n");
+    return 0;
+  }
   const { pos, flags } = parse(argv);
   const cmd = pos[0];
   const wd = flags.workspace ? workspaceDir(String(flags.workspace)) : workspaceDir();
+  let release: (() => void) | null = null;
   try {
+    if (WRITE_COMMANDS.has(String(cmd)) && isInitialized(wd)) release = acquireWorkspaceLock(wd);
     switch (cmd) {
       case undefined:
       case "help":
@@ -315,6 +328,8 @@ export function runCli(argv: string[]): number {
     }
     process.stderr.write(`reqflow: ${(e as Error).stack ?? String(e)}\n`);
     return 1;
+  } finally {
+    if (release) release();
   }
 }
 

@@ -81,5 +81,9 @@ export function auditRequirement(dir: string, id: string): AuditReport {
   const wrongId = events.filter((e) => e.requirementId !== id).length;
   add("event-ids", wrongId === 0 && events.length > 0, `${events.length} events, ${wrongId} with a foreign requirement id`);
 
+  // 8. Event seq is contiguous (1..n): no audit line was lost or rewritten
+  const seqOk = events.length > 0 && events.every((e, i) => e.seq === i + 1);
+  add("event-seq", seqOk, seqOk ? `seq 1..${events.length} contiguous` : "event seq is not contiguous");
+
   return { requirementId: id, ok: checks.every((c) => c.ok), checks };
 }

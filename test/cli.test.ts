@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,9 +15,9 @@ interface Run {
   err: string;
 }
 
-function run(args: string[], cwd?: string): Run {
+function run(args: string[], cwd?: string, env: Record<string, string> = {}): Run {
   try {
-    const out = execFileSync(process.execPath, [CLI, ...args], { encoding: "utf8", cwd, stdio: ["ignore", "pipe", "pipe"] });
+    const out = execFileSync(process.execPath, [CLI, ...args], { encoding: "utf8", cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
     return { code: 0, out, err: "" };
   } catch (e) {
     const err = e as { status?: number; stdout?: string; stderr?: string };
@@ -44,6 +44,26 @@ test("cli: demo runs the whole pipeline into a fresh directory", () => {
   assert.ok(existsSync(join(dir, "context", "REQ-001", "events.jsonl")));
   assert.ok(existsSync(join(dir, "metrics", "REQ-001.json")));
   assert.ok(existsSync(join(dir, "context", "REQ-001", "agent-teams-export.json")));
+});
+
+test("cli: --version prints the package version", () => {
+  const r = run(["--version"]);
+  assert.equal(r.code, 0);
+  assert.match(r.out.trim(), /^\d+\.\d+\.\d+$/);
+});
+
+test("cli: a held workspace lock makes a write command fail fast with busy", () => {
+  const ws = mkdtempSync(join(tmpdir(), "reqflow-lock-"));
+  assert.equal(run(["init"], ws).code, 0);
+  writeFileSync(join(ws, ".reqflow.lock"), "someone-else\n", "utf8");
+  const blocked = run(["clarify", "REQ-001"], ws, { REQFLOW_LOCK_TIMEOUT_MS: "150" });
+  assert.equal(blocked.code, 1);
+  assert.match(blocked.err, /busy/);
+  rmSync(join(ws, ".reqflow.lock"));
+  // after the lock is gone the command proceeds (REQ-001 does not exist yet)
+  const after = run(["clarify", "REQ-001"], ws);
+  assert.equal(after.code, 1);
+  assert.match(after.err, /unknown requirement/);
 });
 
 test("cli: gate denial exits 2, full walk exits 0 and audit passes", () => {
