@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.0 — 2026-12-23
+
+### Fixed
+
+- `toWorkspaceRelative` no longer rejects a valid file whose name starts with `..` (e.g. `..notes.txt`);
+  only `..` itself and `..` + separator are treated as escaping the workspace. Found in a second self-review pass.
+
+### Tests
+
+- 59 `node:test` cases (was 58): `..notes.txt` accepted as workspace-relative.
+
 ## 0.16.0 — 2026-12-23
 
 ### Fixed

@@ -53,6 +53,13 @@ test("toWorkspaceRelative normalises separators and refuses paths outside", () =
   assert.throws(() => toWorkspaceRelative(dir, join(dir, "..", "outside.txt")), /outside the workspace/);
 });
 
+test("toWorkspaceRelative accepts a file whose name starts with two dots", () => {
+  const dir = mkdtempSync(join(tmpdir(), "reqflow-rel2-"));
+  initWorkspace(dir);
+  writeFileSync(join(dir, "..notes.txt"), "x", "utf8");
+  assert.equal(toWorkspaceRelative(dir, join(dir, "..notes.txt")), "..notes.txt");
+});
+
 test("a stale lock (older than 60 s) is replaced", () => {
   const dir = mkdtempSync(join(tmpdir(), "reqflow-stale-"));
   initWorkspace(dir);

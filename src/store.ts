@@ -28,7 +28,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { Gate, PipelineEvent, ReqState, TaskStatus, WorkspaceConfig } from "./types.ts";
 
 export const SCHEMA = 1;
@@ -140,7 +140,7 @@ export function exists(dir: string, relPath: string): boolean {
 export function toWorkspaceRelative(dir: string, file: string): string {
   const abs = isAbsolute(file) ? file : resolve(dir, file);
   const rel = relative(dir, abs);
-  if (rel.startsWith("..") || isAbsolute(rel)) {
+  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
     throw new FlowError(`path is outside the workspace: ${file}`, 1);
   }
   return rel.split("\\").join("/");
