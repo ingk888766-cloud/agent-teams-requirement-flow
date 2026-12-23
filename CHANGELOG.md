@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-12-23
+
+### Tests
+
+- 43 `node:test` cases (was 39): spec heuristics (clarificationQuestions only for missing sections),
+  parseSpecTasks null / invalid JSON, approveSpec refuses a SPEC without a task block, renderTaskFile.
+- Coverage: lines 95.47% · branches 71.93% · functions 94.44%.
+
 ## 0.9.0 — 2026-12-23
 
 ### Changed

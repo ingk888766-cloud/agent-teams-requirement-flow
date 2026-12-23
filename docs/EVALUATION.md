@@ -8,10 +8,10 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 39 / pass 39 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 43 / pass 43 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（10/10 检查） |
-| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **95.29%** · branches 70.98% · functions 94.44%（bin + plugin + src，2026-12-23 19:58 运行） |
+| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **95.47%** · branches 71.93% · functions 94.44%（bin + plugin + src，2026-12-23 20:15 运行） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
 | 演示度量 | `examples/demo/metrics/REQ-001.json` | `completion: 1`, `humanInterventions: 5`, `agentActions: 10`, `gateDenials: 0` |
 | AgentTeams 同步演示 | `node scripts/demo-team-sync.mjs` | `reconciled.completed: ["T1"]`, `skipped: T2(in_progress), T3(pending)`, `phase: DONE`, `auditOk: true` |
@@ -21,7 +21,7 @@
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
 | 代码量 | `src/*.ts`（15 个文件）+ `plugin/index.js` | 约 2,200 行 src + 约 220 行 plugin（无运行时依赖） |
 
-## 2. 测试覆盖（39 个用例）
+## 2. 测试覆盖（43 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
@@ -33,6 +33,7 @@
 - **VCS 统计（2）**：gitStats（commits / insertions / deletions / filesChanged / `--since` 过滤）；isGitRepo + `generateMetrics --git` 注入 `vcs`，不带 `--git` 时无 `vcs`。
 - **报告（3）**：renderReport 只读 Markdown（TASKS_READY→DONE，含证据路径与审计 ok 10/10）；CLI `report` 与 `--out`；`--junit` 加 tests 行。
 - **CLI 补充（2）**：qa / spec show / spec revise / status 列表 / next；export-team、reconcile-team（dry + --apply）、block / fail / complete。
+- **spec（4）**：澄清启发式（缺什么问什么）；parseSpecTasks 空/非法 JSON；approveSpec 拒无任务块的 SPEC；renderTaskFile。
 - **JUnit（2）**：parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 注入 `tests`，不带时无 `tests`。
 - **看板（2）**：renderBoard 多需求行（含 ready / blocked）；空工作区提示。
 
