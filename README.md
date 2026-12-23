@@ -6,6 +6,11 @@
 
 ![pipeline](docs/assets/pipeline.png)
 
+[![test](https://github.com/ingk888766-cloud/agent-teams-requirement-flow/actions/workflows/test.yml/badge.svg)](https://github.com/ingk888766-cloud/agent-teams-requirement-flow/actions/workflows/test.yml)
+![release](https://img.shields.io/github/v/release/ingk888766-cloud/agent-teams-requirement-flow)
+![license](https://img.shields.io/badge/license-MIT-0B7285)
+![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
+
 `node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 21 tests passing
 
 ---

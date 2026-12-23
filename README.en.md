@@ -6,6 +6,10 @@
 
 ![pipeline](docs/assets/pipeline.png)
 
+[![test](https://github.com/ingk888766-cloud/agent-teams-requirement-flow/actions/workflows/test.yml/badge.svg)](https://github.com/ingk888766-cloud/agent-teams-requirement-flow/actions/workflows/test.yml)
+![release](https://img.shields.io/github/v/release/ingk888766-cloud/agent-teams-requirement-flow)
+![license](https://img.shields.io/badge/license-MIT-0B7285)
+
 `node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 21 tests passing
 
 ## Why
