@@ -63,6 +63,6 @@
 
 - **Bug 数 / 人工介入率的自动采集**：未接 CI 平台；测试失败数可经 `metrics --junit <file>` 附入（tests/failures/errors/skipped）；人工介入率仍=事件里 human 动作占比。
 - **Jira / GitLab / 日志系统的 MCP 打通**：没有做；由外部 MCP 负责。
-- **DSH web profile 里安装插件**：未测；只在 headless profile 上实测（web profile 是现役环境，未动）。
+- **DSH web profile 里安装插件**：已测（干净的 `web3` profile：侧栏「公司成长图谱」、snapshot 200 带 `requirements` + `taskInteractions`、`/requirement-flow/` 200、面板渲染「需求流水线」+「任务交互证据」；现役 3083 同样验过）。
 - **Windows 之外的运行**：CI 在 ubuntu-latest 上跑过测试、demo、audit（Node 22.18 与 24），通过；未在 macOS 上跑。
 - **并发写**：CLI 级与库级（workflow 写函数）都持可重入的 workspace 互斥锁（`.reqflow.lock`，60 s 过期，`REQFLOW_LOCK_TIMEOUT_MS` 默认 3000 ms，超时 → busy）。已有「外部持锁 → busy」「同进程重入」「两个并发 CLI start 恰好一个成功」用例；更大规模压测未跑。

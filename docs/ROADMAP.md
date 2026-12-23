@@ -29,5 +29,5 @@
 ### 1.0 · 稳定性与边界
 - 并发压力：多进程同时 start/complete 同一需求（已有锁，缺压力测试用例）
 - schema 迁移：workspace `schema: 1` → 2 的迁移脚本（现在遇到不认识的 schema 会显式报错）
-- DSH web profile 安装路径的文档与实测（目前只在 headless profile 实测）
+- ~~DSH web profile 安装路径的文档与实测~~（已完成：web3 profile + 现役 3083 实测）
 - 发布到 npm（`agent-teams-requirement-flow`）——目前用 `link:` / `npm i -g .`

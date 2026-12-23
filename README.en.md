@@ -27,12 +27,10 @@ It does not answer the **delivery** questions:
 | How is the run measured? | **Metrics** — computed from state + event log, never self-reported |
 | Where is the human / AI boundary? | Humans answer clarification questions and approve the SPEC; AI does the rest in gate order |
 
-The invariants come from a real-world "AI fully-automatic requirement pipeline" brief (a Chinese Bilibili talk);
-facts vs. inference vs. design choices are separated in [docs/DESIGN-NOTES.md](./docs/DESIGN-NOTES.md).
-The adapter dispatches tasks to the Zero One owners (`zero-one-export`) and reads their task board back (`zero-one-reconcile --apply`).
+The invariants are our own design contract; facts vs. inference vs. design choices are separated in [docs/DESIGN-NOTES.md](./docs/DESIGN-NOTES.md).
+The adapter dispatches tasks to the Zero One owners (`zero-one-export`), writes them to their task board (`zero-one-push --apply`) and reads results back (`zero-one-reconcile --apply`).
 
-**Not included**: no LLM calls, no agent runtime, no web UI. Execution is left to your agent
-(the owner positions, or anything that can read a task file).
+**Not included**: no LLM calls and no agent runtime of its own. A zero-dependency dashboard and a DSH panel are included; execution is left to your agent (the owner positions, or anything that can read a task file).
 
 ## Hard gates
 
@@ -90,12 +88,12 @@ Zero-dependency dashboard: `reqflow serve [--port 4180] [--workspace <dir>]` -> 
 
 ![dashboard](docs/assets/dashboard.png)
 
-Requirement list on the left; tasks / 10-item audit / metrics / recent events on the right; refreshes every 3 s.
+Requirement list on the left; tasks (status / owner / dependencies / attempts / evidence) / 10-item audit / metrics / recent events on the right; refreshes every 3 s.
 The DSH plugin registers the same page at `/requirement-flow/` on the host web server.
 
 ## Zero One team plugin (`plugin/zero-one/`)
 
-The Zero One Collective Intelligence / Growth Neurons panel itself is in `plugin/zero-one/` — vendored from the owner's `zero-one-company-evolution` plugin:
+The Zero One Collective Intelligence / Growth Neurons panel itself is in `plugin/zero-one/` (the `zero-one-company-evolution` company plugin):
 11-owner roster, evidence-backed knowledge (`lib/vendor/knowledge.json`), private experience + review gates (`lib/experience.js`, `lib/service.js`),
 the Growth Neurons client (`client.js` + `styles.css`) and the host tool `zero_one_company` (`index.js`).
 Local absolute paths are replaced by `<local>/` / `<home>/`; `cordis.patch.yml` is a template (fill workspace / evidenceRoots / teamId / dataRoot).
@@ -110,22 +108,26 @@ Local absolute paths are replaced by `<local>/` / `<home>/`; `cordis.patch.yml` 
   marker in description; a `completed` task is applied only when its dependencies are `DONE`, and its `output` becomes
   `runs/<ID>/<T>/zero-one-output.md` evidence.
 
-See [docs/INTEGRATION.md](./docs/INTEGRATION.md). No Zero One code is vendored.
+See [docs/INTEGRATION.md](./docs/INTEGRATION.md).
+
+The panel adds two blocks: a 「需求流水线」 ribbon (`REQ-001 · phase · done/total`, from `config.zeroOne.reqflowWorkspace`) and a collapsible 「任务交互证据」 list (last 40 `team.json` tasks with owner, status, acceptance results, commands and output excerpt). The sidebar entry uses order 12, right below 「自动化任务」.
 
 
 ## Use from DeepSeek Harness (optional DSH plugin)
 
 `plugin/` wraps the pipeline as one DSH tool, `requirement_flow` (actions: `bind / clarify / answer / spec-draft /
 spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / zero-one-export /
-zero-one-reconcile`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle.patch` points at
+zero-one-push / zero-one-reconcile`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle.patch` points at
 `plugin/cordis.patch.yml`.
 
 - Install it into a profile (e.g. `dsh plugin --profile web add link:<this repo>`), restart `dsh web`, and a captain
   session can call `requirement_flow` — same order and gates as the CLI.
-- Status: covered by `test/plugin.test.ts` (mock ctx) and **verified in a real DSH headless profile**:
-  `dsh plugin --profile headless add link:<repo>` → `--dump-config` lists `requirement-flow` →
-  `dsh --profile headless --json` calls `requirement_flow {action:"status", workspace:"examples/demo"}` and gets
-  `REQ-001 · DONE · 导出需求状态看板` (session-1f882441…). The web profile was not touched.
+- Status: covered by `test/plugin.test.ts` (mock ctx) and **verified in real DSH profiles**:
+  - headless profile: `requirement_flow {action:"status", workspace:"examples/demo"}` → `REQ-001 · DONE` (session-1f882441…).
+  - clean `web3` profile (default web template + this package + `ZERO_ONE_CONFIG_FILE`): sidebar shows 「公司成长图谱」,
+    `/api/plugins/zero-one-company/snapshot` → 200 (`requirements` + 40 `taskInteractions`), `/requirement-flow/` → 200,
+    and the panel renders the 「需求流水线」 ribbon and 「任务交互证据」 list (after the snapshot load, ~10 s).
+  - the live `web` profile's Zero One plugin got the same two patches; snapshot 200 and panel render verified at 3083.
 
 ## Verify
 
@@ -140,7 +142,7 @@ $ node --test "test/*.test.ts"
 
 ## Roadmap
 
-- Verify the DSH plugin in a real profile; multi-requirement board; YAML task blocks (optional parser).
+- YAML task blocks (optional parser); write-capable dashboard (currently read-only).
 - CI hooks for bug and human-intervention metrics (git line stats are available via `metrics --git`).
 
 ## License

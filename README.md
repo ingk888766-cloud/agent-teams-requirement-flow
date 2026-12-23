@@ -32,7 +32,7 @@ Zero One 公司团队（owner 岗位：零壹 / 衡策 / 构实 / 知序 / 守�
 
 `agent-teams-requirement-flow` 补的就是这条主线：它把上面 8 条不变量逐条写成硬约束
 （设计约定、取舍与边界见 [DESIGN-NOTES](./docs/DESIGN-NOTES.md)），
-并按 owner 岗位做 `zero-one-export` / `zero-one-reconcile` 派工与回填。
+并按 owner 岗位做 `zero-one-export` / `zero-one-push` / `zero-one-reconcile` 派工、入板与回填。
 
 **它不是什么**：不是另一个 Agent 框架，不调用任何模型 API、不内置 LLM。它决定「做什么、按什么顺序做、做完拿什么证明」，
 执行交给已有的 Agent / owner 岗位（或任何能读 Task 文件的执行者）。
@@ -172,7 +172,7 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 ![运行台](docs/assets/dashboard.png)
 
-左边是需求列表（阶段 / 完成度 / 就绪任务）；右边是所选需求的：任务表（状态 / 依赖 / 尝试 / 证据）、10 项审计、度量、最近事件。
+左边是需求列表（阶段 / 完成度 / 就绪任务）；右边是所选需求的：任务表（状态 / 负责人 / 依赖 / 尝试 / 证据）、10 项审计、度量、最近事件。
 
 同一张页面也由 DSH 插件注册在宿主路由 `/requirement-flow/` 上（插件 `config.workspace` 或 cwd 决定看哪个物料仓）。
 
@@ -193,7 +193,9 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 需求流水线怎么接它（[docs/INTEGRATION.md](./docs/INTEGRATION.md)）：`zero-one-export` 派工 → `zero-one-push` 写进 Zero One 的 `team.json` 任务板 → owner 完成后 `zero-one-reconcile` 回填（completed 且依赖全 DONE），证据落 `runs/<ID>/<T>/zero-one-output.md`。
 
-**两个插件合成一个包**：`plugin/index.js` 在 `config.zeroOne` 配置存在时同时挂上公司插件 host（工具 `zero_one_company` + `/api/plugins/zero-one-company/*`）；`package.json` 的 `dsh.client` + `exports["./client"]` 指向 `plugin/zero-one/client.js`，装这一个包就有 Growth Neurons 面板；面板标题栏有「需求流水线 ↗」链接到 `/requirement-flow/`。
+**两个插件合成一个包**：`plugin/index.js` 在 `config.zeroOne` 配置存在时同时挂上公司插件 host（工具 `zero_one_company` + `/api/plugins/zero-one-company/*`）；`package.json` 的 `dsh.client` + `exports["./client"]` 指向 `plugin/zero-one/client.js`，装这一个包就有 Growth Neurons 面板。
+
+面板里新增两块：头部「需求流水线 ↗」链接与「需求流水线」条（`REQ-001 · 阶段 · 完成/总任务`，来自 `config.zeroOne.reqflowWorkspace`），以及「任务交互证据 · N 条」折叠区（读 `team.json` 的 tasks：负责人 / 状态 / 验收结果 / 命令 / output 摘要）。侧栏入口 order 12，排在「自动化任务」下面、「灵枢」上面。
 
 ## 与 Zero One 公司团队结合（owner 岗位）
 
@@ -265,17 +267,21 @@ zero-one-reconcile`）。它只是一层薄适配，逻辑全在 `src/`；`packa
 
 - 安装：把本包作为 DSH 插件装进所用 profile（例如 `dsh plugin --profile web add link:<本仓库路径>`），重启 `dsh web` 后，
   会话里会出现 `requirement_flow` 工具；队长的使用顺序与人用 CLI 完全一致。
-- 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**真实 DSH profile 加载已实测**（headless profile）：
-  `dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
-  `dsh --profile headless --json` 调用 `requirement_flow {action:"status", workspace:"examples/demo"}`
-  返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。
-- 运行台路由：在干净的 `web2` profile（默认 web 模板 + 本插件）实测 `GET /requirement-flow/` → 200（HTML）、`GET /requirement-flow/api/state` → 200（`workspace` = examples/demo，REQ-001 DONE）；截图 `test` 同款。**现役 web profile 未改动**。
+- 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**真实 DSH profile 已实测**：
+  - headless profile：`dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
+    `dsh --profile headless --json` 调用 `requirement_flow {action:"status", workspace:"examples/demo"}`
+    返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。
+  - 干净的 `web3` profile（`dsh --profile web3 --from-default-profile web` + 本包 + `ZERO_ONE_CONFIG_FILE`）：
+    侧栏出现「公司成长图谱」，`/api/plugins/zero-one-company/snapshot` → 200（`requirements` + `taskInteractions` 40 条），
+    `/requirement-flow/` → 200，面板里渲染出「需求流水线」条与「任务交互证据」（等快照加载完，约 10 秒）。
+  - 现役 `web` profile 的 Zero One 公司插件也打了同样的两处补丁（`requirements` / `taskInteractions` + 面板两块），3083 实测 snapshot 200、面板渲染成功。
 
 ## 项目结构
 
 ```
 bin/reqflow.js             CLI 入口（薄封装，跑 src/cli.ts）
 plugin/                    DSH 插件：cordis.patch.yml + requirement_flow 工具注册
+plugin/zero-one/           Zero One 公司插件本体：宿主 index.js、Growth Neurons client.js / styles.css、lib/、locale/、owners.json 名册
 src/
   cli.ts                   命令路由 + 参数解析 + 输出 JSON
   workflow.ts              状态机：bind / clarify / answer / spec / plan / start / complete / block / fail
@@ -288,8 +294,8 @@ src/
   board.ts                 只读多需求看板
   zero-one.ts              Zero One owner 派工 / 任务板回填
   demo.ts                  端到端演示脚本
-test/                      node:test 测试（5 个文件，21 个用例）
-docs/                      ARCHITECTURE.md / DESIGN-NOTES.md / INTEGRATION.md / assets/pipeline.svg
+test/                      node:test 测试（19 个文件，69 个用例）
+docs/                      ARCHITECTURE.md / DESIGN-NOTES.md / INTEGRATION.md / EVALUATION.md / WALKTHROUGH.md / ROADMAP.md / RELATED.md / API.md / assets/（pipeline.svg/png、dashboard.png、zero-one-team.png）
 examples/demo/             跑完的真实物料仓
 scripts/                   pipeline 图生成 + 渲染脚本 + bench.mjs（性能烟测）
 ```
@@ -300,8 +306,8 @@ scripts/                   pipeline 图生成 + 渲染脚本 + bench.mjs（性�
 
 - SPEC 的任务块是 ```` ```json ```` 代码块（零依赖选择；YAML 需要额外的 parser）。
 - 度量目前是任务粒度（完成度、证据数、人工/Agent 动作、门禁拒绝、lead/cycle time）；代码行数、Bug、人工介入的自动采集需要接 VCS / CI。
-- DSH 插件封装已提供（`plugin/`，`requirement_flow` 工具），但真实 DSH profile 里的安装加载未在本机实测（只有 mock ctx 单测）。
-- 没有多需求看板：当前一个需求一个目录，`reqflow status` 列出全部。
+- DSH 插件里 Zero One 公司插件那部分（`zero_one_company` 工具 + 面板）需要 `config.zeroOne`（或 env `ZERO_ONE_CONFIG_FILE`）配置；不配时只有 `requirement_flow` 工具与 `/requirement-flow/`。
+- 看板（`reqflow board` / 运行台）是只读的，写入走 CLI 或 `requirement_flow` 工具。
 
 ## License
 
