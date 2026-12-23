@@ -5,11 +5,19 @@
 import { loadState, readEvents } from "./store.ts";
 import { computeMetrics } from "./metrics.ts";
 import { auditRequirement } from "./audit.ts";
+import { gitStats } from "./vcs.ts";
+import { junitFromFile } from "./junit.ts";
 
-export function renderReport(dir: string, id: string): string {
+export function renderReport(
+  dir: string,
+  id: string,
+  opts: { git?: boolean; since?: string; junit?: string } = {},
+): string {
   const state = loadState(dir, id);
   const events = readEvents(dir, id);
   const m = computeMetrics(state, events);
+  if (opts.git) m.vcs = gitStats(dir, opts.since ?? state.createdAt);
+  if (opts.junit) m.tests = junitFromFile(opts.junit);
   const audit = auditRequirement(dir, id);
   const L: string[] = [];
   L.push(`# 需求报告 · ${id} · ${state.title}`);
@@ -43,6 +51,7 @@ export function renderReport(dir: string, id: string): string {
   L.push(`- 证据 ${m.evidenceCount} ｜ 人工动作 ${m.humanInterventions} ｜ Agent 动作 ${m.agentActions} ｜ 门禁拒绝 ${m.gateDenials}`);
   L.push(`- lead time：${m.leadTimeMs ?? "—"} ms ｜ cycle time：${m.cycleTimeMs ?? "—"} ms`);
   if (m.vcs) L.push(`- VCS：commits ${m.vcs.commits} ｜ +${m.vcs.insertions} / -${m.vcs.deletions} ｜ files ${m.vcs.filesChanged}`);
+  if (m.tests) L.push(`- 测试：tests ${m.tests.tests} ｜ failures ${m.tests.failures} ｜ errors ${m.tests.errors} ｜ skipped ${m.tests.skipped}（${m.tests.source}）`);
   L.push("");
   L.push("## 审计");
   L.push("");

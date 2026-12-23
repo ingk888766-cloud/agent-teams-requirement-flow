@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0 — 2026-12-23
+
+### Changed
+
+- `renderReport(dir, id, opts)` accepts `{ git, since, junit }`; `report <ID> [--out file.md] [--git] [--junit <file>]`
+  and the plugin action `report` expose the same (VCS block and tests line in the Markdown report).
+
+### Tests
+
+- 39 `node:test` cases (was 36): CLI extras (qa / spec show / spec revise / status list / next; export-team;
+  reconcile-team dry + --apply; block / fail / complete) and `renderReport --junit` tests line.
+- Coverage (node --test --experimental-test-coverage): lines 95.29% · branches 70.98% · functions 94.44%.
+
 ## 0.8.0 — 2026-12-23
 
 ### Added

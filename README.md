@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 36 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 39 tests passing
 
 ---
 
@@ -101,7 +101,7 @@ reqflow metrics REQ-001             # metrics/REQ-001.json
 reqflow metrics REQ-001 --git       # 附加 git log 统计（commits / insertions / deletions / filesChanged）
 reqflow metrics REQ-001 --junit junit.xml   # 附加测试统计（suites / tests / failures / errors / skipped）
 reqflow audit REQ-001               # 10 项检查逐条核对；失败 exit 1
-reqflow report REQ-001              # 只读 Markdown 需求报告（stdout；--out 写文件）
+reqflow report REQ-001              # 只读 Markdown 需求报告（stdout；--out 写文件；--git/--junit 附统计）
 reqflow board                       # 只读看板：所有需求一行一个（阶段 / 完成 / 就绪 / 阻塞）
 
 reqflow export-team REQ-001         # 导出 AgentTeams 形状的 tasks → context/REQ-001/agent-teams-export.json
@@ -202,8 +202,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 36
-ℹ pass 36
+ℹ tests 39
+ℹ pass 39
 ℹ fail 0
 ```
 
@@ -215,9 +215,10 @@ $ node --test "test/*.test.ts"
 - `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计
 - `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放；两个并发 CLI start 同一任务 → 恰好一个成功
 - `test/vcs.test.ts` — gitStats（commits / insertions / deletions / filesChanged / `--since`）；`generateMetrics --git` 才注入 `vcs` 字段
-- `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`
+- `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`；`--junit` 加 tests 行
 - `test/junit.test.ts` — parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 才注入 `tests` 字段
 - `test/board.test.ts` — 看板：多需求行（REQ-001 0/3 · T1 · 阻塞 T2,T3；REQ-002 DRAFT）；空工作区提示
+- `test/cli-more.test.ts` — CLI 补充：qa / spec show / spec revise / status 列表 / next；export-team、reconcile-team（dry + --apply）、block / fail / complete 走查
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 

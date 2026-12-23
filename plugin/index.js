@@ -182,7 +182,7 @@ export function apply(ctx, config = {}) {
           return oneLine(generateMetrics(ws, loadState(ws, id), { git: args.git === true, junit: args.junit ? String(args.junit) : undefined }));
         }
         case "report": {
-          return renderReport(ws, id);
+          return renderReport(ws, id, { git: args.git === true, junit: args.junit ? String(args.junit) : undefined });
         }
         case "board": {
           return renderBoard(ws);

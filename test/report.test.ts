@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evidenceFile, readyWorkspace } from "./helpers.ts";
@@ -34,4 +34,12 @@ test("cli report prints markdown and --out writes the file", () => {
   const file = join(dir, "report.md");
   execFileSync(process.execPath, [CLI, "report", id, "--workspace", dir, "--out", file], { encoding: "utf8" });
   assert.ok(existsSync(file));
+});
+
+test("renderReport --junit adds a tests line", () => {
+  const { dir, id } = readyWorkspace();
+  const jf = join(dir, "junit.xml");
+  writeFileSync(jf, '<testsuite tests="4" failures="1" errors="0" skipped="1"></testsuite>', "utf8");
+  const md = renderReport(dir, id, { junit: jf });
+  assert.match(md, /测试：tests 4 ｜ failures 1 ｜ errors 0 ｜ skipped 1/);
 });

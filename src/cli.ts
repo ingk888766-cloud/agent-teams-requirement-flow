@@ -109,7 +109,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   fail <ID> --task <T> --reason "..."                mark a task FAILED (can be restarted)
   metrics <ID> [--git] [--since <ISO>] [--junit <file>]   write metrics/<ID>.json (--git adds git log stats, --junit adds test counts)
   audit <ID>                                         verify invariants; exit 1 if any check fails
-  report <ID> [--out <file.md>]                      read-only markdown summary (state, tasks, evidence, metrics, audit)
+  report <ID> [--out <file.md>] [--git] [--junit <file>]   read-only markdown summary (state, tasks, evidence, metrics, audit)
   board                                              read-only markdown table of all requirements (phase, done, ready, blocked)
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
@@ -309,8 +309,8 @@ export function runCli(argv: string[]): number {
       }
       case "report": {
         const id = pos[1];
-        if (!id) throw new FlowError("usage: reqflow report <ID> [--out <file.md>]", 1);
-        const md = renderReport(wd, id);
+        if (!id) throw new FlowError("usage: reqflow report <ID> [--out <file.md>] [--git] [--junit <file>]", 1);
+        const md = renderReport(wd, id, { git: has(flags, "git"), since: one(flags, "since"), junit: one(flags, "junit") });
         const out = one(flags, "out");
         if (out) {
           const abs = resolve(out);
