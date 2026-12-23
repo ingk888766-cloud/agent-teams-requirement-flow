@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.3 — 2026-12-23
+
+### Added
+
+- Panel 任务交互证据: snapshot gains `taskInteractions` (last 40 team.json tasks: assignee/owner, status, acceptance results with evidence, commands run, output excerpt); Growth Neurons panel renders a collapsible list.
+
+### Fixed
+
+- README screenshot replaced with a sidebar-free crop (no workspaces / user name); old screenshot purged from git history (force-pushed).
+
 ## 0.26.0 — 2026-12-23
 
 ### Fixed — panel now loads in a real DSH web profile
