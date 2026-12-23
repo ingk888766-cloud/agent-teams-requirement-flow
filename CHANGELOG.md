@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 — 2026-12-23
+
+### Added
+
+- **Optional VCS metrics**: `reqflow metrics <ID> --git [--since <ISO>]` adds a `vcs` block
+  (commits, insertions, deletions, filesChanged, since) computed from `git log --numstat`.
+  `generateMetrics(..., { git: true })` and the plugin's `requirement_flow {action:"metrics", git:true}` expose the same.
+  Git is only invoked when asked and the workspace is a git repository.
+- `src/vcs.ts`: `isGitRepo`, `gitStats`; `VcsStats` type in `src/types.ts`.
+
+### Tests
+
+- 29 `node:test` cases (was 27): gitStats counting and `--since` filter; `generateMetrics --git` injects `vcs` only when requested.
+
 ## 0.4.0 — 2026-12-23
 
 ### Added

@@ -105,7 +105,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   complete <ID> --task <T> --summary "..." --evidence <file> [--evidence <file>] [--kind log]
   block <ID> --task <T> --reason "..."               mark a task BLOCKED
   fail <ID> --task <T> --reason "..."                mark a task FAILED (can be restarted)
-  metrics <ID>                                       write metrics/<ID>.json and print it
+  metrics <ID> [--git] [--since <ISO>]               write metrics/<ID>.json and print it (--git adds git log stats)
   audit <ID>                                         verify invariants; exit 1 if any check fails
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
@@ -288,8 +288,8 @@ export function runCli(argv: string[]): number {
       }
       case "metrics": {
         const id = pos[1];
-        if (!id) throw new FlowError("usage: reqflow metrics <ID>", 1);
-        print(generateMetrics(wd, loadState(wd, id)));
+        if (!id) throw new FlowError("usage: reqflow metrics <ID> [--git] [--since <ISO time>]", 1);
+        print(generateMetrics(wd, loadState(wd, id), { git: has(flags, "git"), since: one(flags, "since") }));
         return 0;
       }
       case "audit": {

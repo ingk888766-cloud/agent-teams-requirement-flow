@@ -8,7 +8,7 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 27 / pass 27 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 29 / pass 29 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（8/8 检查） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
@@ -18,9 +18,9 @@
 | 发布 | GitHub Releases | `v0.1.0`、`v0.2.0` |
 | DSH 插件（mock） | `test/plugin.test.ts` | 2 个用例：注册 + 审批流 + 门禁拒绝 + 证据必需 + 完成审计 |
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
-| 代码量 | `src/*.ts`（10 个文件） | 约 1,580 行（无运行时依赖） |
+| 代码量 | `src/*.ts`（12 个文件）+ `plugin/index.js` | 约 1,900 行 src + 约 200 行 plugin（无运行时依赖） |
 
-## 2. 测试覆盖（27 个用例）
+## 2. 测试覆盖（29 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
@@ -29,6 +29,7 @@
 - **CLI 端到端（4）**：`demo` 全链路（含产物文件存在性）；`init → … → audit` 全链路，`GATE DENIED` 退出码 2，无证据 complete 被拒；`--version`；workspace 锁被占 → busy（exit 1）。
 - **DSH 插件（2）**：mock ctx 注册 + 审批流；门禁拒绝 + 证据必需 + 完成 + audit + metrics + export-team。
 - **锁（2）**：外部持有 `.reqflow.lock` → workflow 调用 fast-fail busy；同进程可重入（嵌套 start/complete 成功）且调用后释放。
+- **VCS 统计（2）**：gitStats（commits / insertions / deletions / filesChanged / `--since` 过滤）；isGitRepo + `generateMetrics --git` 注入 `vcs`，不带 `--git` 时无 `vcs`。
 
 ## 3. 与「AI 全自动需求实现流水线」8 条不变的对照
 
@@ -39,13 +40,13 @@
 | SPEC 是人工审批点 | `spec approve --by <human>`；agent 被拒；sha256 绑定 | ✅ |
 | 门禁优先于执行 | `start` 检查依赖全 DONE；无绕过开关；审计重放 | ✅ |
 | 上下文自动沉淀 | 任务文件 + state + events + evidence 落盘 | ✅ |
-| 全过程度量 | `metrics/<ID>.json` 从 state + events 现算（任务粒度） | ✅（任务粒度；未接 VCS/CI） |
+| 全过程度量 | `metrics/<ID>.json` 从 state + events 现算；`--git` 附代码行统计 | ✅（任务粒度 + 可选 git 统计；未接 CI） |
 | AI 执行剩余流程 | 执行者读 Task 文件；`export-team` 交给 AgentTeams | ✅ |
 | 人不能回退门禁状态 | 无 reopen/undo；DONE 不可回退；改口走 `spec revise` | ✅ |
 
 ## 4. 明确的未知与边界
 
-- **代码行数 / Bug 数 / 人工介入率的自动采集**：需要接 VCS / CI / 测试框架；本版本只有任务粒度度量。
+- **Bug 数 / 人工介入率的自动采集**：未接 CI / 测试框架；代码行统计已支持 `metrics --git`（git log --numstat）；度量主体仍是任务粒度。
 - **Jira / GitLab / 日志系统的 MCP 打通**：没有做；由 AgentTeams 与外部 MCP 负责。
 - **DSH web profile 里安装插件**：未测；只在 headless profile 上实测（web profile 是主人在用的环境，未动）。
 - **Windows 之外的运行**：CI 在 ubuntu-latest 上跑过测试、demo、audit（Node 22.18 与 24），通过；未在 macOS 上跑。

@@ -3,6 +3,7 @@
  * (No self-reported numbers; see docs/DESIGN-NOTES.md §metrics.)
  */
 import { readEvents, statusCounts, writeText, nowIso } from "./store.ts";
+import { gitStats } from "./vcs.ts";
 import type { MetricsReport, PipelineEvent, ReqState } from "./types.ts";
 
 export function computeMetrics(state: ReqState, events: PipelineEvent[]): MetricsReport {
@@ -39,9 +40,18 @@ export function computeMetrics(state: ReqState, events: PipelineEvent[]): Metric
   };
 }
 
-/** Compute, persist to metrics/<ID>.json and return the report. */
-export function generateMetrics(dir: string, state: ReqState): MetricsReport {
+/**
+ * Compute, persist to metrics/<ID>.json and return the report.
+ * With `git: true` it adds VCS stats for the workspace (git log --numstat since
+ * the requirement was created, or `since` when given).
+ */
+export function generateMetrics(
+  dir: string,
+  state: ReqState,
+  opts: { git?: boolean; since?: string } = {},
+): MetricsReport {
   const report = computeMetrics(state, readEvents(dir, state.requirementId));
+  if (opts.git) report.vcs = gitStats(dir, opts.since ?? state.createdAt);
   writeText(dir, `metrics/${state.requirementId}.json`, JSON.stringify(report, null, 2) + "\n");
   return report;
 }

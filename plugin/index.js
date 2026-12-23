@@ -101,6 +101,7 @@ export function apply(ctx, config = {}) {
       evidence: { type: "string", description: "complete：证据文件路径（工作区相对），多个用换行或逗号分隔" },
       reason: { type: "string", description: "block / fail：原因" },
       apply: { type: "boolean", description: "reconcile-team：true 才落状态" },
+      git: { type: "boolean", description: "metrics：附加 git log 统计（workspace 需是 git 仓库）" },
       teamFile: { type: "string", description: "reconcile-team：agent-teams 的 team.json 路径" },
       actor: { type: "string", description: "可选：事件里记的 actor" },
     },
@@ -175,7 +176,7 @@ export function apply(ctx, config = {}) {
           }).join("\n");
         }
         case "metrics": {
-          return oneLine(generateMetrics(ws, loadState(ws, id)));
+          return oneLine(generateMetrics(ws, loadState(ws, id), { git: args.git === true }));
         }
         case "audit": {
           const rep = auditRequirement(ws, id);

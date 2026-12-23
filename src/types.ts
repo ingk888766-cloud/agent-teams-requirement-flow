@@ -122,6 +122,16 @@ export interface AuditReport {
   checks: AuditCheck[];
 }
 
+export interface VcsStats {
+  repo: string;
+  since: string | null;
+  commits: number;
+  insertions: number;
+  deletions: number;
+  filesChanged: number;
+  generatedAt: string;
+}
+
 export interface MetricsReport {
   requirementId: string;
   title: string;
@@ -134,5 +144,7 @@ export interface MetricsReport {
   gateDenials: number;
   leadTimeMs: number | null;
   cycleTimeMs: number | null;
+  /** Present only when `metrics --git` was requested. */
+  vcs?: VcsStats;
   generatedAt: string;
 }
