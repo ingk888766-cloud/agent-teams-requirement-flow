@@ -2,7 +2,7 @@
 
 **把一条自然语言需求，变成一份可审批的 SPEC、一张不可绕过的门禁 DAG、一组可交给多智能体团队执行的 Task，以及全过程的证据与度量。**
 
-[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md)
+[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md) · [评测与验证](./docs/EVALUATION.md)
 
 ![pipeline](docs/assets/pipeline.png)
 
@@ -71,6 +71,13 @@ reqflow help
 ```
 
 `demo` 会在目标目录生成一整套真实物料：一个需求从 `bind` 到 `DONE` 的全部文件（见 [`examples/demo`](./examples/demo)）。
+
+```bash
+# 3. AgentTeams 同步演示：导出 → 模拟 team.json（T1 completed）→ 门禁回填 → 完成 → 审计
+node scripts/demo-team-sync.mjs
+```
+
+全部可复验读数（测试、CI、release、DSH headless 实测）见 [docs/EVALUATION.md](./docs/EVALUATION.md)。
 
 ### 60 秒走一遍（CLI）
 

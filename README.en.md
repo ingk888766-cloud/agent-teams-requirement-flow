@@ -2,7 +2,7 @@
 
 **Turn one natural-language requirement into an approved SPEC, an unbypassable gate DAG, tasks a multi-agent team can execute, and evidence + metrics for the whole run.**
 
-[中文](./README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Design notes (中文)](./docs/DESIGN-NOTES.md) · [AgentTeams integration (中文)](./docs/INTEGRATION.md)
+[中文](./README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Design notes (中文)](./docs/DESIGN-NOTES.md) · [AgentTeams integration (中文)](./docs/INTEGRATION.md) · [Evaluation (中文)](./docs/EVALUATION.md)
 
 ![pipeline](docs/assets/pipeline.png)
 
@@ -46,7 +46,8 @@ The adapter maps to AgentTeams' `TeamTask` (export) and reads its `team.json` (r
 
 ```bash
 node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, AgentTeams export
-node --test "test/*.test.ts"                  # 21 tests: DAG, state machine, gates, audit, adapter, CLI e2e
+node --test "test/*.test.ts"                  # 23 tests: DAG, state machine, gates, audit, adapter, plugin, CLI e2e
+node scripts/demo-team-sync.mjs               # AgentTeams sync demo: export -> team.json -> reconcile -> audit
 npm install -g . && reqflow help              # optional CLI install
 ```
 

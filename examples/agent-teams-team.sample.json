@@ -1,0 +1,24 @@
+{
+  "id": "team-example",
+  "tasks": [
+    {
+      "id": "T1",
+      "subject": "确认接口与数据模型",
+      "status": "completed",
+      "dependencies": [],
+      "output": "接口与数据模型定稿：POST /login {email,password} -> {token}"
+    },
+    {
+      "id": "T2",
+      "subject": "实现需求",
+      "status": "in_progress",
+      "dependencies": ["T1"]
+    },
+    {
+      "id": "T3",
+      "subject": "补齐测试与回归",
+      "status": "pending",
+      "dependencies": ["T1", "T2"]
+    }
+  ]
+}
