@@ -45,7 +45,7 @@ context/<ID>/state.json       context/<ID>/events.jsonl      context/<ID>/agent-
 metrics/<ID>.json
 ```
 
-一个写入者原则：`state.json` 只由 `src/store.ts` 原子写；每个动作追加一行 `events.jsonl`（seq 严格递增）。
+一个写入者原则：`state.json` 只由 `src/store.ts` 原子写；每个动作追加一行 `events.jsonl`（seq 严格递增）。workflow 的每个写函数持 `.reqflow.lock`（同进程可重入；跨进程等待上限 `REQFLOW_LOCK_TIMEOUT_MS`，默认 3000 ms，超时 → `workspace is busy`）。
 
 ## 4. 门禁 DAG（`gate.ts`）
 
@@ -89,8 +89,8 @@ metrics/<ID>.json
 
 ## 8. 测试
 
-`node --test test/*.test.ts`：25 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
-证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁、--version。
+`node --test test/*.test.ts`：27 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
+证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version。
 
 ## 9. DSH 插件封装（可选）
 

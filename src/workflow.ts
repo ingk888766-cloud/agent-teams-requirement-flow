@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   FlowError,
+  acquireWorkspaceLock,
   allocateRequirementId,
   appendEvent,
   assertRequirementId,
@@ -65,7 +66,7 @@ function readQa(dir: string, id: string): QaItem[] {
 }
 
 /** Step 1 — bind a PRD to a requirement ID. The PRD is stored verbatim. */
-export function bindRequirement(
+function bindRequirementImpl(
   dir: string,
   opts: { title: string; prdFile: string; id?: string; actor?: string },
 ): ReqState {
@@ -101,7 +102,7 @@ export function bindRequirement(
 }
 
 /** Step 2 — generate heuristic clarification questions from the PRD. */
-export function clarify(dir: string, id: string, actor = DEFAULT_ACTOR): { questions: QaItem[]; added: number } {
+function clarifyImpl(dir: string, id: string, actor = DEFAULT_ACTOR): { questions: QaItem[]; added: number } {
   const state = loadState(dir, id);
   requirePhase(state, ["DRAFT", "CLARIFYING"], "clarify");
   const qa = readQa(dir, id);
@@ -133,7 +134,7 @@ export function listQuestions(dir: string, id: string): QaItem[] {
 }
 
 /** Step 3 — record a human answer to one clarification question. */
-export function answerQuestion(
+function answerQuestionImpl(
   dir: string,
   id: string,
   questionId: string,
@@ -156,7 +157,7 @@ export function answerQuestion(
 }
 
 /** Step 4 — render a SPEC draft from PRD + Q&A + proposed tasks. */
-export function draftSpec(
+function draftSpecImpl(
   dir: string,
   id: string,
   opts: { actor?: string; force?: boolean; taskInputs?: TaskInput[] } = {},
@@ -189,7 +190,7 @@ export function draftSpec(
  * Step 5 — the only human approval point.
  * `by` must be a human identity; agent identities (`agent:*`) are rejected.
  */
-export function approveSpec(dir: string, id: string, by: string): ReqState {
+function approveSpecImpl(dir: string, id: string, by: string): ReqState {
   const state = loadState(dir, id);
   requirePhase(state, ["SPEC_READY"], "approve the SPEC");
   if (!by?.trim()) throw new FlowError("approve requires --by <human name>", 1);
@@ -220,7 +221,7 @@ export function approveSpec(dir: string, id: string, by: string): ReqState {
  * Revise an approved SPEC (contract change): bumps gen, invalidates the old
  * approval and returns to SPEC_READY. Only valid before tasks were planned.
  */
-export function reviseSpec(dir: string, id: string, by: string): ReqState {
+function reviseSpecImpl(dir: string, id: string, by: string): ReqState {
   const state = loadState(dir, id);
   requirePhase(state, ["SPEC_APPROVED"], "revise the SPEC");
   if (!by?.trim()) throw new FlowError("revise requires --by <human name>", 1);
@@ -235,7 +236,7 @@ export function reviseSpec(dir: string, id: string, by: string): ReqState {
 }
 
 /** Step 6 — after approval, turn the SPEC's task block into a gate DAG + task files. */
-export function planRequirement(
+function planRequirementImpl(
   dir: string,
   id: string,
   opts: { taskInputs?: TaskInput[] | null; actor?: string } = {},
@@ -312,7 +313,7 @@ export interface TaskOpOptions {
 }
 
 /** Step 7 — start a task. Refuses (and records `gate_denied`) if any dependency is not DONE. */
-export function startTask(dir: string, id: string, taskId: string, opts: TaskOpOptions = {}): ReqState {
+function startTaskImpl(dir: string, id: string, taskId: string, opts: TaskOpOptions = {}): ReqState {
   const state = loadState(dir, id);
   requirePhase(state, ["TASKS_READY", "RUNNING", "BLOCKED", "FAILED"], "start a task");
   const task = state.tasks[taskId];
@@ -341,7 +342,7 @@ export function startTask(dir: string, id: string, taskId: string, opts: TaskOpO
 }
 
 /** Step 8 — complete a RUNNING task with evidence; the whole requirement becomes DONE when all tasks are. */
-export function completeTask(
+function completeTaskImpl(
   dir: string,
   id: string,
   taskId: string,
@@ -382,7 +383,7 @@ export function completeTask(
 }
 
 /** Mark a task BLOCKED (missing context, permissions, dependency failure...). */
-export function blockTask(dir: string, id: string, taskId: string, reason: string, actor?: string): ReqState {
+function blockTaskImpl(dir: string, id: string, taskId: string, reason: string, actor?: string): ReqState {
   const state = loadState(dir, id);
   const task = state.tasks[taskId];
   if (!task) throw new FlowError(`unknown task: ${taskId}`, 1);
@@ -399,7 +400,7 @@ export function blockTask(dir: string, id: string, taskId: string, reason: strin
 }
 
 /** Mark a RUNNING task FAILED; it can be started again (attempts increments). */
-export function failTask(dir: string, id: string, taskId: string, reason: string, actor?: string): ReqState {
+function failTaskImpl(dir: string, id: string, taskId: string, reason: string, actor?: string): ReqState {
   const state = loadState(dir, id);
   const task = state.tasks[taskId];
   if (!task) throw new FlowError(`unknown task: ${taskId}`, 1);
@@ -428,4 +429,53 @@ export function statusView(dir: string, id: string): StatusView {
     if (state.tasks[tid].status !== "DONE") blockedBy[tid] = blockingDependencies(state, tid);
   }
   return { state, ready: readyTaskIds(state), blockedBy, events: readEvents(dir, id).length };
+}
+
+// ---------------------------------------------------------------------------
+// Locked entry points: every write operation takes the workspace lock for its
+// whole read-modify-write cycle (re-entrant inside one process, so nested calls
+// such as reconcileTeam -> startTask/completeTask are cheap; another process
+// waits up to REQFLOW_LOCK_TIMEOUT_MS before reporting "workspace is busy").
+// ---------------------------------------------------------------------------
+function withWorkspaceLock<T>(dir: string, fn: () => T): T {
+  const release = acquireWorkspaceLock(dir);
+  try {
+    return fn();
+  } finally {
+    release();
+  }
+}
+
+export function bindRequirement(...args: Parameters<typeof bindRequirementImpl>): ReturnType<typeof bindRequirementImpl> {
+  return withWorkspaceLock(args[0], () => bindRequirementImpl(...args));
+}
+export function clarify(...args: Parameters<typeof clarifyImpl>): ReturnType<typeof clarifyImpl> {
+  return withWorkspaceLock(args[0], () => clarifyImpl(...args));
+}
+export function answerQuestion(...args: Parameters<typeof answerQuestionImpl>): ReturnType<typeof answerQuestionImpl> {
+  return withWorkspaceLock(args[0], () => answerQuestionImpl(...args));
+}
+export function draftSpec(...args: Parameters<typeof draftSpecImpl>): ReturnType<typeof draftSpecImpl> {
+  return withWorkspaceLock(args[0], () => draftSpecImpl(...args));
+}
+export function approveSpec(...args: Parameters<typeof approveSpecImpl>): ReturnType<typeof approveSpecImpl> {
+  return withWorkspaceLock(args[0], () => approveSpecImpl(...args));
+}
+export function reviseSpec(...args: Parameters<typeof reviseSpecImpl>): ReturnType<typeof reviseSpecImpl> {
+  return withWorkspaceLock(args[0], () => reviseSpecImpl(...args));
+}
+export function planRequirement(...args: Parameters<typeof planRequirementImpl>): ReturnType<typeof planRequirementImpl> {
+  return withWorkspaceLock(args[0], () => planRequirementImpl(...args));
+}
+export function startTask(...args: Parameters<typeof startTaskImpl>): ReturnType<typeof startTaskImpl> {
+  return withWorkspaceLock(args[0], () => startTaskImpl(...args));
+}
+export function completeTask(...args: Parameters<typeof completeTaskImpl>): ReturnType<typeof completeTaskImpl> {
+  return withWorkspaceLock(args[0], () => completeTaskImpl(...args));
+}
+export function blockTask(...args: Parameters<typeof blockTaskImpl>): ReturnType<typeof blockTaskImpl> {
+  return withWorkspaceLock(args[0], () => blockTaskImpl(...args));
+}
+export function failTask(...args: Parameters<typeof failTaskImpl>): ReturnType<typeof failTaskImpl> {
+  return withWorkspaceLock(args[0], () => failTaskImpl(...args));
 }

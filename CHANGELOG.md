@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+
+### Added
+
+- **Library-level locking**: every workflow write function (bind / clarify / answer / spec draft / approve / revise / plan / start / complete / block / fail) takes the workspace lock for its whole read-modify-write cycle. Re-entrant within one process (nested calls such as reconcileTeam -> startTask/completeTask are cheap); across processes it waits up to `REQFLOW_LOCK_TIMEOUT_MS` and then reports `workspace is busy`.
+
+### Tests
+
+- 27 `node:test` cases (was 25): foreign lock -> busy; re-entrant lock survives nested calls and is released.
+
 ## 0.3.0 — 2026-12-23
 
 ### Added

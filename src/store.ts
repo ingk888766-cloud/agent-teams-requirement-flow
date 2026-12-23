@@ -202,8 +202,25 @@ export function allocateRequirementId(dir: string, prefix = "REQ"): string {
  * is bounded by REQFLOW_LOCK_TIMEOUT_MS (default 3000 ms). The lock file lives
  * at <workspace>/.reqflow.lock.
  */
+const heldLocks = new Map<string, number>();
+
 export function acquireWorkspaceLock(dir: string): () => void {
-  const lockFile = join(dir, ".reqflow.lock");
+  const key = resolve(dir);
+  // Re-entrant within one process: the CLI takes the lock once per command and
+  // the workflow functions take it again for their own read-modify-write cycle.
+  const depth = heldLocks.get(key) ?? 0;
+  if (depth > 0) {
+    heldLocks.set(key, depth + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      const left = (heldLocks.get(key) ?? 1) - 1;
+      if (left <= 0) heldLocks.delete(key);
+      else heldLocks.set(key, left);
+    };
+  }
+  const lockFile = join(key, ".reqflow.lock");
   const timeoutMs = Number(process.env.REQFLOW_LOCK_TIMEOUT_MS ?? 3000);
   const started = Date.now();
   for (;;) {
@@ -211,7 +228,12 @@ export function acquireWorkspaceLock(dir: string): () => void {
       const fd = openSync(lockFile, "wx");
       writeFileSync(fd, `${process.pid} ${new Date().toISOString()}\n`);
       closeSync(fd);
+      heldLocks.set(key, 1);
+      let released = false;
       return () => {
+        if (released) return;
+        released = true;
+        heldLocks.delete(key);
         try {
           unlinkSync(lockFile);
         } catch {
@@ -229,7 +251,7 @@ export function acquireWorkspaceLock(dir: string): () => void {
         /* raced with the holder */
       }
       if (Date.now() - started > timeoutMs) {
-        throw new FlowError(`workspace is busy: another reqflow command holds ${lockFile}`, 1);
+        throw new FlowError(`workspace is busy: another reqflow process holds ${lockFile}`, 1);
       }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
     }

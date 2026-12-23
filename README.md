@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 25 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 27 tests passing
 
 ---
 
@@ -197,8 +197,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 25
-ℹ pass 25
+ℹ tests 27
+ℹ pass 27
 ℹ fail 0
 ```
 
@@ -208,6 +208,7 @@ $ node --test "test/*.test.ts"
 - `test/team-adapter.test.ts` — 导出字段、`reconcile`（不带 `--apply` / 带 `--apply` / 乱序拒绝 / 不重复完成）
 - `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度、`--version`、workspace 互斥锁（busy → exit 1）
 - `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计
+- `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放
 
 `examples/demo` 的审计结果：`ok: true`（8/8 项检查通过）。
 
