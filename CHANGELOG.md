@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 — 2026-12-23
+
+### Tests
+
+- 48 `node:test` cases (was 43): store errors (duplicate init, uninitialised workspace), id allocation/validation,
+  unknown id, workspace-relative path / outside-workspace refusal, stale lock (>60 s) replacement.
+- Coverage: lines 96.19% · branches 72.96% · functions 95.06%.
+
 ## 0.10.0 — 2026-12-23
 
 ### Tests

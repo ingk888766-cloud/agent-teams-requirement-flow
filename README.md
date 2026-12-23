@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 43 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 48 tests passing
 
 ---
 
@@ -202,8 +202,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 43
-ℹ pass 43
+ℹ tests 48
+ℹ pass 48
 ℹ fail 0
 ```
 
@@ -220,6 +220,7 @@ $ node --test "test/*.test.ts"
 - `test/board.test.ts` — 看板：多需求行（REQ-001 0/3 · T1 · 阻塞 T2,T3；REQ-002 DRAFT）；空工作区提示
 - `test/cli-more.test.ts` — CLI 补充：qa / spec show / spec revise / status 列表 / next；export-team、reconcile-team（dry + --apply）、block / fail / complete 走查
 - `test/spec.test.ts` — 澄清启发式（缺什么问什么）；parseSpecTasks 空/非法 JSON；approveSpec 拒无任务块的 SPEC；renderTaskFile
+- `test/store.test.ts` — init 重复/未初始化；ID 分配与校验；unknown id；workspace 相对路径与越界；过期锁（>60 s）被替换
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 
