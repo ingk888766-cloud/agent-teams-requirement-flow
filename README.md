@@ -178,6 +178,8 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 ## Zero One 团队插件（`plugin/zero-one/`）
 
+![公司成长图谱面板（含需求流水线）](docs/assets/zero-one-team.png)
+
 图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`plugin/zero-one/`（来自主人的 `zero-one-company-evolution` 插件，随仓库发布）。
 
 - **owner 名册（11 岗位）**：零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验（role、scenes、capabilities、boundaries、routing）

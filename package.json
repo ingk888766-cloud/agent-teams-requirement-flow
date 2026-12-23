@@ -1,6 +1,6 @@
 {
   "name": "agent-teams-requirement-flow",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "SPEC-gated, DAG-ordered requirement delivery for multi-agent teams. Turns a PRD into an approved SPEC, a gate DAG, task files, evidence and metrics — with human approval as the only manual gate — dispatches tasks to the Zero One company owner roster (零壹/衡策/构实/知序/守衡/明鉴/知衡/慎行/衡账/衡图/衡验) and reconciles their task-board results.",
   "type": "module",
   "license": "MIT",
@@ -20,11 +20,12 @@
     "reqflow": "./bin/reqflow.js"
   },
   "exports": {
-    ".": "./src/index.ts",
+    ".": "./plugin/index.js",
     "./cli": "./src/cli.ts",
     "./plugin": "./plugin/index.js",
     "./zero-one": "./plugin/zero-one/index.js",
-    "./client": "./plugin/zero-one/client.js"
+    "./client": "./plugin/zero-one/client.js",
+    "./pipeline": "./src/index.ts"
   },
   "dsh": {
     "bundle": {

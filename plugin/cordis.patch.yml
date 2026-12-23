@@ -3,7 +3,7 @@
 # `workspace` to the materials repo you want the tool to default to.
 - insert:
     - id: requirement-flow
-      name: 'agent-teams-requirement-flow/plugin'
+      name: 'agent-teams-requirement-flow'
       config:
         workspace: ''
         # Optional: also mount the Zero One company plugin (owners / knowledge / Growth Neurons host).
