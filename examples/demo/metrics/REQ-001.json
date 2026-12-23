@@ -13,9 +13,9 @@
   },
   "evidenceCount": 3,
   "humanInterventions": 5,
-  "agentActions": 11,
+  "agentActions": 7,
   "gateDenials": 0,
-  "leadTimeMs": 206,
-  "cycleTimeMs": 14,
-  "generatedAt": "2026-12-23T11:05:47.996Z"
+  "leadTimeMs": 190,
+  "cycleTimeMs": 13,
+  "generatedAt": "2026-12-23T13:49:56.665Z"
 }

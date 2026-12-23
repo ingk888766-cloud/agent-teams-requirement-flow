@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { initWorkspace, loadState } from "../src/store.ts";
 import { approveSpec, bindRequirement, completeTask, draftSpec, planRequirement, startTask } from "../src/workflow.ts";
 import { auditRequirement } from "../src/audit.ts";
-import { exportTeamFragment } from "../src/team-adapter.ts";
+import { exportZeroOne } from "../src/zero-one.ts";
 import { renderReport } from "../src/report.ts";
 import { renderBoard } from "../src/board.ts";
 
@@ -52,7 +52,7 @@ t0 = performance.now();
 const audit = auditRequirement(dir, "REQ-001");
 const auditMs = performance.now() - t0;
 t0 = performance.now();
-const exported = exportTeamFragment(dir, "REQ-001");
+const exported = exportZeroOne(dir, "REQ-001");
 const exportMs = performance.now() - t0;
 t0 = performance.now();
 const report = renderReport(dir, "REQ-001");

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.20.0 — 2026-12-23
+
+### Changed (rewrite)
+
+- **The team adapter now targets the Zero One company (owner roster) instead of dsh-agent-teams.**
+  - `export-team` / `reconcile-team` removed; `team-adapter.ts` deleted.
+  - `zero-one-export <ID> [--owners owners.json]` → `context/<ID>/zero-one-dispatch.json` with the 11-owner roster
+    (零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验), keyword-based `suggestOwner`
+    (衡策 架构·SPEC·接口 / 构实 实现·后端·数据模型 / 衡验 测试·验收·发布 / 明鉴 质量 / 知序 文档·知识 /
+    衡图 界面 / 慎行 安全 / 守衡 恢复 / 衡账 成本 / 知衡 需求 / 零壹 兜底), board-shaped `tasks[]` with `assignee` and
+    `ref: [reqflow:ID:T]`.
+  - `zero-one-reconcile <ID> --file <board.json> [--apply]` reads task-board `tasks[]` (or `{team:{tasks}}`),
+    matches by id / `ID:T` / `ref` / description marker; applies only `completed` tasks whose dependencies are DONE;
+    board `output` becomes `runs/<ID>/<T>/zero-one-output.md` evidence.
+  - DSH tool actions renamed to `zero-one-export` / `zero-one-reconcile`; demo assigns owner ids per task;
+    dashboard shows the owner (assigneeName); pipeline diagram/README/INTEGRATION rewritten; `scripts/demo-zero-one-sync.mjs`.
+
+### Tests
+
+- 68 `node:test` cases: Zero One adapter tests replace the agent-teams adapter tests (roster / suggestOwner / export / reconcile / owners.json).
+
 ## 0.19.0 — 2026-12-23
 
 ### Added

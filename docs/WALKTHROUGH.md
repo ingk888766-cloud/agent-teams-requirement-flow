@@ -27,7 +27,7 @@ $ node bin/reqflow.js demo examples/demo
 
 `examples/demo` 里留下了这次运行的完整物料仓：`requirements/REQ-001/`（PRD + Q&A）、
 `specs/REQ-001.spec.md`、`gates/REQ-001.gate.json`、`tasks/REQ-001/T1..T3.md`、
-`runs/REQ-001/T*/evidence.md`、`context/REQ-001/{state.json,events.jsonl,agent-teams-export.json}`、
+`runs/REQ-001/T*/evidence.md`、`context/REQ-001/{state.json,events.jsonl,zero-one-dispatch.json}`、
 `metrics/REQ-001.json`。
 
 ## 2. 审计：10 项检查逐条通过
@@ -94,10 +94,10 @@ $ node bin/reqflow.js metrics REQ-001 --workspace examples/demo
 
 （上面数字是在本仓库 `examples/demo` 上某次运行的真实读数，随提交数变化。）
 
-## 5. 导出给 AgentTeams
+## 5. 派工给 Zero One owner
 
 ```console
-$ node bin/reqflow.js export-team REQ-001 --workspace <ws>
+$ node bin/reqflow.js zero-one-export REQ-001 --workspace <ws>
 {
   "requirementId": "REQ-001",
   "title": "登录接口",
@@ -111,11 +111,11 @@ $ node bin/reqflow.js export-team REQ-001 --workspace <ws>
 }
 ```
 
-`reconcile-team <ID> --file team.json --apply` 会读 AgentTeams 的 `TeamState.tasks[]`：只有 `completed` 且依赖全 DONE 的
-任务才回填（output 写成 `runs/<ID>/<T>/agent-teams-output.md` 证据）。完整演示：
+`zero-one-reconcile <ID> --file team.json --apply` 会读任务板 `tasks[]`：只有 `completed` 且依赖全 DONE 的
+任务才回填（output 写成 `runs/<ID>/<T>/zero-one-output.md` 证据）。完整演示：
 
 ```console
-$ node scripts/demo-team-sync.mjs
+$ node scripts/demo-zero-one-sync.mjs
 {
   "exportedTasks": ["T1:pending", "T2:pending", "T3:pending"],
   "reconciled": { "completed": ["T1"], "skipped": [ { "id": "T2", "reason": "agent-teams status is in_progress" }, … ], "unresolved": [] },

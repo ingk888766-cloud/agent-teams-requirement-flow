@@ -2,9 +2,9 @@
 
 已完成（见 CHANGELOG）：
 
-- 0.1.0 — 核心：SPEC 审批（sha256）、门禁 DAG、Task 文件、证据、度量、审计、AgentTeams 适配
+- 0.1.0 — 核心：SPEC 审批（sha256）、门禁 DAG、Task 文件、证据、度量、审计、团队适配
 - 0.2.0 — 可选 DSH 插件（`requirement_flow` 工具）+ CI + badges
-- 0.3.0 — CLI 级 workspace 锁、`audit` 的 `event-seq` 检查、`--version`、EVALUATION、AgentTeams 同步 demo
+- 0.3.0 — CLI 级 workspace 锁、`audit` 的 `event-seq` 检查、`--version`、EVALUATION、同步 demo
 - 0.4.0 — 库级可重入锁（workflow 写函数）
 - 0.5.0 — 可选 VCS 度量（`metrics --git`，git log --numstat）
 

@@ -2,7 +2,7 @@
 
 **把一条自然语言需求，变成一份可审批的 SPEC、一张不可绕过的门禁 DAG、一组可交给多智能体团队执行的 Task，以及全过程的证据与度量。**
 
-[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md) · [评测与验证](./docs/EVALUATION.md) · [走查](./docs/WALKTHROUGH.md) · [路线图](./docs/ROADMAP.md) · [相关工作](./docs/RELATED.md) · [API](./docs/API.md)
+[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [Zero One 集成](./docs/INTEGRATION.md) · [评测与验证](./docs/EVALUATION.md) · [走查](./docs/WALKTHROUGH.md) · [路线图](./docs/ROADMAP.md) · [相关工作](./docs/RELATED.md) · [API](./docs/API.md)
 
 ![pipeline](docs/assets/pipeline.png)
 
@@ -17,7 +17,7 @@
 
 ## 为什么做这个
 
-多智能体团队（例如 [DeepSeek Harness AgentTeams](https://github.com/NanmiCoder/dsh-agent-teams)）解决了 **怎么分工**：
+Zero One 公司团队（owner 岗位：零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验）解决了 **谁负责什么**：
 队长建队、可续聊成员、带依赖的任务板、成员直达消息、自动续领、实时活动面板、质量门禁。
 
 但团队协作仍缺一条 **需求交付主线**：
@@ -32,10 +32,10 @@
 
 `agent-teams-requirement-flow` 补的就是这条主线：它把上面 8 条不变量逐条写成硬约束
 （设计约定、取舍与边界见 [DESIGN-NOTES](./docs/DESIGN-NOTES.md)），
-并为 AgentTeams 的 `TeamTask` 提供了 **导出 / 回填** 适配。
+并按 owner 岗位做 `zero-one-export` / `zero-one-reconcile` 派工与回填。
 
 **它不是什么**：不是另一个 Agent 框架，不调用任何模型 API、不内置 LLM。它决定「做什么、按什么顺序做、做完拿什么证明」，
-执行交给已有的 Agent（AgentTeams 队长/成员，或任何能读 Task 文件的执行者）。
+执行交给已有的 Agent / owner 岗位（或任何能读 Task 文件的执行者）。
 
 ---
 
@@ -49,7 +49,7 @@
 | 4 | **门禁优先于执行** | `start` 检查 `dependsOn` 全部 `DONE`；越序 `exit 2` 并写 `gate_denied` 事件；没有 `--force` |
 | 5 | **上下文自动沉淀** | 每步产物流落盘；`state.json` + `events.jsonl` + 任务文件三件套 |
 | 6 | **全过程度量** | `metrics/<ID>.json`：完成度、任务分布、证据数、人工/Agent 动作数、门禁拒绝次数、lead/cycle time；`--git` 附代码行统计（commits/insertions/deletions），`--junit` 附测试统计 |
-| 7 | **AI 执行剩余流程** | 执行者只需读 Task 文件；或 `export-team` 交给 AgentTeams 的 `agent_teams_create_task` |
+| 7 | **AI 执行剩余流程** | 执行者只需读 Task 文件；或 `zero-one-export` 派给 Zero One 的 owner 岗位 |
 | 8 | **人不能回退门禁状态** | 没有 `reopen` / `undo`；`DONE` 不可回退；改口只能 `spec revise`（`gen+1`）后重新审批 |
 
 ---
@@ -59,7 +59,7 @@
 要求 **Node ≥ 22.18**（本仓库使用 Node 原生的 TypeScript 类型剥离，不需要构建步骤），零 `npm install` 依赖。
 
 ```bash
-# 1. 跑一遍完整演示（PRD → DONE，含证据 / 度量 / 审计 / AgentTeams 导出）
+# 1. 跑一遍完整演示（PRD → DONE，含证据 / 度量 / 审计 / Zero One 派工）
 node bin/reqflow.js demo examples/demo
 
 # 2. 跑测试（68 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、运行台、CLI 端到端）
@@ -73,8 +73,8 @@ reqflow help
 `demo` 会在目标目录生成一整套真实物料：一个需求从 `bind` 到 `DONE` 的全部文件（见 [`examples/demo`](./examples/demo)）。
 
 ```bash
-# 3. AgentTeams 同步演示：导出 → 模拟 team.json（T1 completed）→ 门禁回填 → 完成 → 审计
-node scripts/demo-team-sync.mjs
+# 3. Zero One 同步演示：派工 → 模拟任务板结果（T1 completed）→ 门禁回填 → 完成 → 审计
+node scripts/demo-zero-one-sync.mjs
 ```
 
 全部可复验读数（测试、CI、release、DSH headless 实测）见 [docs/EVALUATION.md](./docs/EVALUATION.md)。
@@ -104,7 +104,7 @@ reqflow audit REQ-001               # 10 项检查逐条核对；失败 exit 1
 reqflow report REQ-001              # 只读 Markdown 需求报告（stdout；--out 写文件；--git/--junit 附统计）
 reqflow board                       # 只读看板：所有需求一行一个（阶段 / 完成 / 就绪 / 阻塞）
 
-reqflow export-team REQ-001         # 导出 AgentTeams 形状的 tasks → context/REQ-001/agent-teams-export.json
+reqflow zero-one-export REQ-001     # 按 owner 岗位派工 → context/REQ-001/zero-one-dispatch.json
 ```
 
 每条命令都输出 JSON（可直接管道给 `jq`），默认退出码：`0` 成功 · `1` 用法 / 状态错误 · `2` 门禁拒绝。
@@ -130,7 +130,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 | 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
 | 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计，`--junit` 附测试统计）+ 10 项检查逐条核对（事件重放） |
 | 报告 | `report` / `board` | 只读 Markdown（单需求详情；多需求一行一个：阶段/完成/就绪/阻塞） |
-| 团队适配 | `export-team` / `reconcile-team` | `agent-teams-export.json`；读 `team.json` 回填（`--apply`，仍走门禁） |
+| 团队适配 | `zero-one-export` / `zero-one-reconcile` | `zero-one-dispatch.json`（owner 岗位 + 任务板形状）；读任务板回填（`--apply`，仍走门禁） |
 
 ### 三条硬门禁
 
@@ -176,38 +176,27 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 同一张页面也由 DSH 插件注册在宿主路由 `/requirement-flow/` 上（插件 `config.workspace` 或 cwd 决定看哪个物料仓）。
 
-## 与 AgentTeams 结合
+## 与 Zero One 公司团队结合（owner 岗位）
 
-适配层的字段对齐依据 AgentTeams 公开的 `TeamTask` 定义（`lib/types/types.d.ts`，MIT）：
+Zero One Collective Intelligence（`zero-one-company-evolution`）的 owner 名册（11）：
+**零壹**（协调）· **衡策**（工程与架构）· **构实**（工程与运行/后端与接口）· **知序**（知识、文档）·
+**守衡**（可靠性与恢复）· **明鉴**（独立质量）· **知衡**（需求与范围/UX）· **慎行**（独立安全）·
+**衡账**（成本与商务）· **衡图**（界面与可视化）· **衡验**（发布与验收）。
 
-| reqflow | AgentTeams `TeamTask` |
-| --- | --- |
-| `task.id` | `id` |
-| `task.title` | `subject` |
-| 任务文件说明 + SPEC 指针 | `description` |
-| `TODO / RUNNING / BLOCKED / FAILED / DONE` | `pending / in_progress / pending / failed / completed` |
-| `task.dependsOn` | `dependencies` |
-| `task.assignee` | `assignee` |
-| `task.summary`（`DONE`） | `output` |
+- **派工**：`reqflow zero-one-export REQ-001` 按任务标题把每个 Task 归到 owner 岗位，写
+  `context/REQ-001/zero-one-dispatch.json`（owner 名册 + assignments + 任务板形状的 tasks，带 `ref: [reqflow:REQ-001:T1]`）。
+  内置名册来自 `owners.json` 的 `id / displayName / role / scenes / routing.owns`；`--owners <file>` 可换外部名册。
+- **回填**：`reqflow zero-one-reconcile REQ-001 --file <board.json> [--apply]` 读任务板 `tasks[]`（或 `{team:{tasks}}`），
+  按 `id` / `REQ-001:T1` / `ref` / description 里的 `[reqflow:REQ-001:T1]` 匹配；只有 `status=completed` **且** 依赖全 `DONE`
+  的任务才回填；`output` 写成 `runs/<ID>/<T>/zero-one-output.md` 证据；`--apply` 才落状态。
+- 详见 [docs/INTEGRATION.md](./docs/INTEGRATION.md)。
 
-- **导出**：`reqflow export-team REQ-001` 生成 `context/REQ-001/agent-teams-export.json`；队长按拓扑序用
-  `agent_teams_create_task` 建任务（依赖即门禁）。
-- **回填**：`reqflow reconcile-team REQ-001 --file <team.json> [--apply]` 读取 AgentTeams 的 `team.json`（`TeamState.tasks[]`）：
-  只有 `completed` **且** 依赖已 `DONE` 的任务才回填；`output` 写成 `runs/<ID>/<T>/agent-teams-output.md` 作为证据；
-  不加 `--apply` 只报告不改状态。
-
-> 本仓库**不包含** `dsh-agent-teams` 的代码；它只是一个接口适配器 + 需求交付主线。上游项目是 MIT 许可，
-> 引用其数据结构仅用于互操作。
-
-详细步骤与示例见 [docs/INTEGRATION.md](./docs/INTEGRATION.md)。
-
----
 
 ## 设计有据
 
 - **不变量**：8 条不变量是本项目自己定的设计约定，逐条落到代码与测试 —— 见 [DESIGN-NOTES](./docs/DESIGN-NOTES.md) §1。
-- **设计取舍**：CLI + 零依赖、JSON 而非 YAML、SPEC 审批 hash、证据必需、事件重放审计、AgentTeams 适配 —— 见 §2。
-- **边界**：代码行数 / Bug / 人工介入的自动采集（需接 VCS/CI）、Jira/GitLab 的 MCP 打通、自动 code review（AgentTeams 自带）没做，
+- **设计取舍**：CLI + 零依赖、JSON 而非 YAML、SPEC 审批 hash、证据必需、事件重放审计、Zero One owner 适配 —— 见 §2。
+- **边界**：代码行数 / Bug / 人工介入的自动采集（需接 VCS/CI）、Jira/GitLab 的 MCP 打通、自动 code review 没做，
   见 §3。
 
 ---
@@ -224,7 +213,7 @@ $ node --test "test/*.test.ts"
 - `test/gate.test.ts` — DAG 校验（重复 / 未知 / 自依赖 / 环）、拓扑序、任务输入校验
 - `test/workflow.test.ts` — 阶段推进、审批规则（agent 被拒）、门禁拒绝（`exit 2`）、证据必需、失败重试、SPEC 篡改检测、改口 `gen+1`
 - `test/audit.test.ts` — 健康 workspace 审计通过；篡改 SPEC / 删除证据后审计失败
-- `test/team-adapter.test.ts` — 导出字段、`reconcile`（不带 `--apply` / 带 `--apply` / 乱序拒绝 / 不重复完成）
+- `test/zero-one.test.ts` — 11 岗位名册 + `suggestOwner`（衡策/构实/衡验/衡图/零壹兜底）；`exportZeroOne` 派工与 ref 标记；`reconcileZeroOne` dry/apply 级联 + ref 匹配 + 外部 owners.json
 - `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度、`--version`、workspace 互斥锁（busy → exit 1）
 - `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计；webServer 存在时注册 `/requirement-flow/` 路由
 - `test/server.test.ts` — 运行台：`dashboardState` 汇总 / `dashboardRoute`（HTML、重定向、JSON、404）/ `createDashboardServer` HTTP
@@ -233,7 +222,7 @@ $ node --test "test/*.test.ts"
 - `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`；`--junit` 加 tests 行
 - `test/junit.test.ts` — parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 才注入 `tests` 字段
 - `test/board.test.ts` — 看板：多需求行（REQ-001 0/3 · T1 · 阻塞 T2,T3；REQ-002 DRAFT）；空工作区提示
-- `test/cli-more.test.ts` — CLI 补充：qa / spec show / spec revise / status 列表 / next；export-team、reconcile-team（dry + --apply）、block / fail / complete 走查
+- `test/cli-more.test.ts` — CLI 补充：qa / spec show / spec revise / status 列表 / next；zero-one-export、zero-one-reconcile（dry + --apply）、block / fail / complete 走查
 - `test/spec.test.ts` — 澄清启发式（缺什么问什么）；parseSpecTasks 空/非法 JSON；approveSpec 拒无任务块的 SPEC；renderTaskFile
 - `test/store.test.ts` — init 重复/未初始化；ID 分配与校验；unknown id；workspace 相对路径与越界；过期锁（>60 s）被替换
 - `test/cli-errors.test.ts` — CLI 错误路径：未知命令 / 缺参数 / 未知 ID；approve 缺 --by；start 未知任务；complete 缺 --evidence（exit 1）
@@ -249,8 +238,8 @@ $ node --test "test/*.test.ts"
 ## 在 DeepSeek Harness 里用（可选 DSH 插件）
 
 `plugin/` 目录把流水线包装成一个 DSH 工具 `requirement_flow`（action 驱动：`bind / clarify / answer / spec-draft /
-spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / export-team /
-reconcile-team`）。它只是一层薄适配，逻辑全在 `src/`；`package.json` 的 `dsh.bundle.patch` 指向
+spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / zero-one-export /
+zero-one-reconcile`）。它只是一层薄适配，逻辑全在 `src/`；`package.json` 的 `dsh.bundle.patch` 指向
 `plugin/cordis.patch.yml`（`insert` 一个 id 为 `requirement-flow` 的插件，可选 `workspace` 配置给出默认物料仓）。
 装上并重启 `dsh web` 后，宿主路由 **`/requirement-flow/`** 会挂上同一个运行台（`dashboardRoute`）。
 
@@ -277,7 +266,7 @@ src/
   audit.ts                 10 项检查（含事件重放与 event-seq）
   report.ts                只读 Markdown 需求报告
   board.ts                 只读多需求看板
-  team-adapter.ts          AgentTeams TeamTask 导出 / team.json 回填
+  zero-one.ts              Zero One owner 派工 / 任务板回填
   demo.ts                  端到端演示脚本
 test/                      node:test 测试（5 个文件，21 个用例）
 docs/                      ARCHITECTURE.md / DESIGN-NOTES.md / INTEGRATION.md / assets/pipeline.svg

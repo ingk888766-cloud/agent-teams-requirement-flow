@@ -2,7 +2,7 @@
 
 **Turn one natural-language requirement into an approved SPEC, an unbypassable gate DAG, tasks a multi-agent team can execute, and evidence + metrics for the whole run.**
 
-[中文](./README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Design notes (中文)](./docs/DESIGN-NOTES.md) · [AgentTeams integration (中文)](./docs/INTEGRATION.md) · [Evaluation (中文)](./docs/EVALUATION.md) · [Walkthrough (中文)](./docs/WALKTHROUGH.md) · [Roadmap (中文)](./docs/ROADMAP.md) · [Related work (中文)](./docs/RELATED.md) · [API (中文)](./docs/API.md)
+[中文](./README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Design notes (中文)](./docs/DESIGN-NOTES.md) · [Zero One team integration (中文)](./docs/INTEGRATION.md) · [Evaluation (中文)](./docs/EVALUATION.md) · [Walkthrough (中文)](./docs/WALKTHROUGH.md) · [Roadmap (中文)](./docs/ROADMAP.md) · [Related work (中文)](./docs/RELATED.md) · [API (中文)](./docs/API.md)
 
 ![pipeline](docs/assets/pipeline.png)
 
@@ -14,7 +14,7 @@
 
 ## Why
 
-A multi-agent team plugin (e.g. [DeepSeek Harness AgentTeams](https://github.com/NanmiCoder/dsh-agent-teams)) answers **who does what**:
+A multi-agent company team — Zero One's owner roster (零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验) — answers **who owns what**:
 captain, resumable members, task board with dependencies, direct messages, auto-claim, live panel, quality gates.
 
 It does not answer the **delivery** questions:
@@ -29,10 +29,10 @@ It does not answer the **delivery** questions:
 
 The invariants come from a real-world "AI fully-automatic requirement pipeline" brief (a Chinese Bilibili talk);
 facts vs. inference vs. design choices are separated in [docs/DESIGN-NOTES.md](./docs/DESIGN-NOTES.md).
-The adapter maps to AgentTeams' `TeamTask` (export) and reads its `team.json` (reconcile, `--apply`).
+The adapter dispatches tasks to the Zero One owners (`zero-one-export`) and reads their task board back (`zero-one-reconcile --apply`).
 
 **Not included**: no LLM calls, no agent runtime, no web UI. Execution is left to your agent
-(AgentTeams captain/members, or anything that can read a task file).
+(the owner positions, or anything that can read a task file).
 
 ## Hard gates
 
@@ -45,9 +45,9 @@ The adapter maps to AgentTeams' `TeamTask` (export) and reads its `team.json` (r
 ## Quick start
 
 ```bash
-node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, AgentTeams export
+node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, Zero One dispatch
 node --test "test/*.test.ts"                  # 68 tests: DAG, state machine, gates, audit failure paths, plan-override guard, adapter, plugin, lock, vcs, junit, report, board, spec, store, CLI
-node scripts/demo-team-sync.mjs               # AgentTeams sync demo: export -> team.json -> reconcile -> audit
+node scripts/demo-zero-one-sync.mjs           # Zero One sync demo: export -> board tasks -> reconcile -> audit
 npm install -g . && reqflow help              # optional CLI install
 ```
 
@@ -65,7 +65,7 @@ reqflow complete REQ-001 --task T1 --summary "contract frozen" --evidence runs/R
 reqflow metrics REQ-001
 reqflow audit REQ-001
 reqflow report REQ-001                        # read-only markdown report
-reqflow export-team REQ-001
+reqflow zero-one-export REQ-001
 ```
 
 Every command prints JSON. Exit codes: `0` ok · `1` usage/state error · `2` gate denied.
@@ -93,22 +93,23 @@ Zero-dependency dashboard: `reqflow serve [--port 4180] [--workspace <dir>]` -> 
 Requirement list on the left; tasks / 10-item audit / metrics / recent events on the right; refreshes every 3 s.
 The DSH plugin registers the same page at `/requirement-flow/` on the host web server.
 
-## AgentTeams adapter
+## Zero One team adapter
 
-- `export-team <ID>` → `context/<ID>/agent-teams-export.json` with AgentTeams-shaped tasks
-  (`id`, `subject`, `description`, `status`, `dependencies`, `assignee`, `output`);
-  the captain creates them with `agent_teams_create_task`.
-- `reconcile-team <ID> --file <team.json> [--apply]` → reads `TeamState.tasks[]`
-  (usually `<workspace>/.agent-teams/<teamId>/team.json`); a `completed` task is applied only when its
-  dependencies are `DONE`, and its `output` becomes `runs/<ID>/<T>/agent-teams-output.md` evidence.
+- `zero-one-export <ID> [--owners owners.json]` → `context/<ID>/zero-one-dispatch.json`: each task mapped to a Zero One owner
+  (衡策 架构 / 构实 实现 / 衡验 验收 / 明鉴 质量 / 知序 文档 / 衡图 界面 / 慎行 安全 / 守衡 恢复 / 衡账 成本 / 知衡 需求 / 零壹 兜底),
+  task-board-shaped `tasks[]` with `assignee` + `ref: [reqflow:ID:T]`.
+- `zero-one-reconcile <ID> --file <board.json> [--apply]` → reads `{tasks:[...]}` (or `{team:{tasks:[...]}}`), matches by id / ref /
+  marker in description; a `completed` task is applied only when its dependencies are `DONE`, and its `output` becomes
+  `runs/<ID>/<T>/zero-one-output.md` evidence.
 
-No code from `dsh-agent-teams` is vendored; only its public `TeamTask` field names are used for interoperability.
+See [docs/INTEGRATION.md](./docs/INTEGRATION.md). No Zero One code is vendored.
+
 
 ## Use from DeepSeek Harness (optional DSH plugin)
 
 `plugin/` wraps the pipeline as one DSH tool, `requirement_flow` (actions: `bind / clarify / answer / spec-draft /
-spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / export-team /
-reconcile-team`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle.patch` points at
+spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / zero-one-export /
+zero-one-reconcile`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle.patch` points at
 `plugin/cordis.patch.yml`.
 
 - Install it into a profile (e.g. `dsh plugin --profile web add link:<this repo>`), restart `dsh web`, and a captain

@@ -16,7 +16,7 @@ PRD ──bind──▶ requirements/<ID>/prd.md（原文，不改一字）
   ├──complete──▶ 必须 RUNNING + summary + ≥1 个存在的证据文件 → DONE
   ├──metrics───▶ metrics/<ID>.json（只从 state + events 计算）
   ├──audit─────▶ 不变量逐条核对（10 项，任一失败 exit 1）
-  └──export-team / reconcile-team ─▶ 与 AgentTeams 的任务板互通
+  └──zero-one-export / zero-one-reconcile ─▶ 与 Zero One 团队的任务板互通
 ```
 
 ## 2. 状态机
@@ -41,7 +41,7 @@ requirements/<ID>/prd.md      requirements/<ID>/qa.json     requirements/<ID>/qa
 specs/<ID>.spec.md
 gates/<ID>.gate.json          tasks/<ID>/tasks.json         tasks/<ID>/<T>.md
 runs/<ID>/<T>/evidence.md
-context/<ID>/state.json       context/<ID>/events.jsonl      context/<ID>/agent-teams-export.json
+context/<ID>/state.json       context/<ID>/events.jsonl      context/<ID>/zero-one-dispatch.json
 metrics/<ID>.json
 ```
 
@@ -61,9 +61,9 @@ metrics/<ID>.json
   gate-order（事件重放）、phase-done、event-ids、event-seq（1..n 连续）。
 - 审计失败会指出具体文件/任务，便于定位。
 
-## 6. AgentTeams 适配（`team-adapter.ts`）
+## 6. Zero One 适配（`zero-one.ts`）
 
-| reqflow | AgentTeams `TeamTask` |
+| reqflow | Zero One owner 名册 / 任务板 |
 | --- | --- |
 | `task.id` | `id` |
 | `task.title` | `subject` |
@@ -73,12 +73,12 @@ metrics/<ID>.json
 | `assignee` | `assignee` |
 | `summary`（DONE） | `output` |
 
-- `export-team <ID>` 写 `context/<ID>/agent-teams-export.json`（`{requirementId, spec, gate, tasks}`）；
+- `zero-one-export <ID>` 写 `context/<ID>/zero-one-dispatch.json`（`{requirementId, spec, gate, owners, assignments, tasks}`）；
   队长按顺序 `agent_teams_create_task` 建任务。
-- `reconcile-team <ID> --file team.json [--apply]` 读取 AgentTeams 的 `team.json`（TeamState，`tasks[]`）：
+- `zero-one-reconcile <ID> --file board.json [--apply]` 读取任务板 `tasks[]`（按 id / ref / `[reqflow:ID:T]` 标记匹配）：
   id 对齐；`completed` 的任务在**门禁允许时**（依赖已 DONE）通过正常路径 start → complete，
-  并把 `output` 写成 `runs/<ID>/<T>/agent-teams-output.md` 作为证据；`--apply` 才落状态。
-- 本仓库不包含 dsh-agent-teams 的代码；字段对齐依据其公开的 `lib/types/types.d.ts`（MIT）。
+  并把 `output` 写成 `runs/<ID>/<T>/zero-one-output.md` 作为证据；`--apply` 才落状态。
+- 本仓库不包含任何 Zero One 插件代码；名册来自 `owners.json` 的公开字段（id / displayName / role / scenes / routing.owns），内置一份快照，`--owners` 可读外部文件。
 
 ## 7. 度量
 
@@ -95,7 +95,7 @@ metrics/<ID>.json
 ## 8. 测试
 
 `node --test test/*.test.ts`：68 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、运行台（server.ts / web/index.html）、
-证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计、JUnit 测试统计、只读报告与看板、CLI 补充用例、spec 启发式/解析用例、store 错误与过期锁用例、CLI 错误路径与额外用例、audit 失败分支、plan 覆盖守卫、路径前缀守卫、审计对抗用例。
+证据必需、fail/retry、SPEC 篡改检测、审计、Zero One 派工/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计、JUnit 测试统计、只读报告与看板、CLI 补充用例、spec 启发式/解析用例、store 错误与过期锁用例、CLI 错误路径与额外用例、audit 失败分支、plan 覆盖守卫、路径前缀守卫、审计对抗用例。
 
 ## 9. DSH 插件封装（可选）
 

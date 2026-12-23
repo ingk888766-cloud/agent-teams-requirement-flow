@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { auditRequirement } from "../src/audit.ts";
-import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
+import { exportZeroOne, reconcileZeroOne } from "../src/zero-one.ts";
 import { initWorkspace, loadGate, loadState } from "../src/store.ts";
 import { approveSpec, bindRequirement, draftSpec, planRequirement } from "../src/workflow.ts";
 import { readyWorkspace } from "./helpers.ts";
@@ -57,9 +57,9 @@ test("audit reports unreadable gate and missing task files", () => {
 
 test("export before plan throws; reconcile reports in-progress as skipped and missing as unresolved", () => {
   const dir = draftWorkspace();
-  assert.throws(() => exportTeamFragment(dir, "REQ-001"), /no planned tasks yet/);
+  assert.throws(() => exportZeroOne(dir, "REQ-001"), /no planned tasks yet/);
   const { dir: dir2, id: id2 } = readyWorkspace();
-  const r = reconcileTeam(dir2, id2, { tasks: [{ id: "T1", status: "in_progress" }] }, false);
+  const r = reconcileZeroOne(dir2, id2, { tasks: [{ id: "T1", status: "in_progress" }] }, false);
   assert.deepEqual(r.completed, []);
   assert.equal(r.matched, 1);
   assert.equal(r.skipped.length, 1);

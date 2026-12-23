@@ -3,9 +3,9 @@
  * the `requirement_flow` tool so a captain session can drive it in-conversation.
  *
  * The tool is a thin adapter over src/*.ts (Node >= 22.18 type stripping); it
- * does not duplicate any pipeline logic. `agent-teams` tasks created from
- * `export-team` stay in sync with the gate: reconcile-team only applies a
- * completed agent-teams task when reqflow's dependencies are all DONE.
+ * does not duplicate any pipeline logic. Zero One owner tasks created from
+ * `zero-one-export` stay in sync with the gate: zero-one-reconcile only applies a
+ * completed board task when reqflow's dependencies are all DONE.
  */
 import { readFileSync } from "node:fs";
 import { listRequirementIds, loadState, workspaceDir } from "../src/store.ts";
@@ -28,7 +28,7 @@ import { auditRequirement } from "../src/audit.ts";
 import { renderReport } from "../src/report.ts";
 import { renderBoard } from "../src/board.ts";
 import { dashboardRoute } from "../src/server.ts";
-import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
+import { exportZeroOne, reconcileZeroOne } from "../src/zero-one.ts";
 
 export const name = "requirement-flow";
 export const inject = ["tools"];
@@ -87,10 +87,10 @@ export function apply(ctx, config = {}) {
       "需求流水线（SPEC 审批 + 门禁 DAG + Task + 证据 + 度量 + 审计）。按 action 调用：" +
       "bind（绑定 PRD 到需求 ID）→ clarify（生成澄清问题）→ answer（人回答）→ spec-draft（生成 SPEC）→ " +
       "spec-approve（必须 --by 人类，唯一人工审批点）→ plan（按 SPEC 生成门禁 DAG 与 Task 文件）→ " +
-      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / export-team / reconcile-team / status。" +
+      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / zero-one-export / zero-one-reconcile / status。" +
       "状态机：DRAFT → CLARIFYING → SPEC_READY → SPEC_APPROVED → TASKS_READY → RUNNING → (BLOCKED|FAILED) → DONE。",
     properties: {
-      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | board | export-team | reconcile-team" },
+      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | board | zero-one-export | zero-one-reconcile" },
       workspace: { type: "string", description: "reqflow 物料仓目录（缺省用插件配置 workspace 或当前 cwd）" },
       id: { type: "string", description: "需求 ID，如 REQ-001" },
       title: { type: "string", description: "bind：需求标题" },
@@ -103,10 +103,12 @@ export function apply(ctx, config = {}) {
       summary: { type: "string", description: "complete：完成说明" },
       evidence: { type: "string", description: "complete：证据文件路径（工作区相对），多个用换行或逗号分隔" },
       reason: { type: "string", description: "block / fail：原因" },
-      apply: { type: "boolean", description: "reconcile-team：true 才落状态" },
+      apply: { type: "boolean", description: "zero-one-reconcile：true 才落状态" },
       git: { type: "boolean", description: "metrics：附加 git log 统计（workspace 需是 git 仓库）" },
       junit: { type: "string", description: "metrics：JUnit XML 路径，附加测试统计（tests/failures/errors/skipped）" },
-      teamFile: { type: "string", description: "reconcile-team：agent-teams 的 team.json 路径" },
+      file: { type: "string", description: "zero-one-reconcile：Zero One 的 board/team.json 路径" },
+      owners: { type: "string", description: "zero-one-export：owners.json 路径（默认用内置名册）" },
+      teamFile: { type: "string", description: "zero-one-reconcile 的旧参数名（等同 file）" },
       actor: { type: "string", description: "可选：事件里记的 actor" },
     },
     required: ["action"],
@@ -194,15 +196,16 @@ export function apply(ctx, config = {}) {
           if (!rep.ok) throw new Error(`audit failed\n${lines.join("\n")}`);
           return `audit ok（${rep.checks.length}/${rep.checks.length}）\n${lines.join("\n")}`;
         }
-        case "export-team": {
-          const f = exportTeamFragment(ws, id);
-          return `已导出 ${f.tasks.length} 个 AgentTeams 任务到 context/${id}/agent-teams-export.json：\n` +
-            f.tasks.map((t) => `${t.id} [${t.status}] ${t.subject}${t.dependencies.length ? ` ← ${t.dependencies.join(",")}` : ""}`).join("\n");
+        case "zero-one-export": {
+          const f = exportZeroOne(ws, id, { ownersFile: args.owners ? String(args.owners) : undefined });
+          return `已导出 Zero One 派工：${f.tasks.length} 个任务 → context/${id}/zero-one-dispatch.json\n` +
+            f.assignments.map((a) => `${a.taskId} → ${a.displayName}（${a.ownerId}，${a.scene}）`).join("\n");
         }
-        case "reconcile-team": {
-          if (!str(args.teamFile)) throw new Error("reconcile-team 需要 teamFile（team.json 路径）");
-          const raw = JSON.parse(readFileSync(str(args.teamFile), "utf8"));
-          return oneLine(reconcileTeam(ws, id, raw, args.apply === true, actor));
+        case "zero-one-reconcile": {
+          const f = str(args.file) || str(args.teamFile);
+          if (!f) throw new Error("zero-one-reconcile 需要 file（Zero One board/team.json 路径）");
+          const raw = JSON.parse(readFileSync(f, "utf8"));
+          return oneLine(reconcileZeroOne(ws, id, raw, args.apply === true, actor));
         }
         default:
           throw new Error(`未知 action：${action}`);

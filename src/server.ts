@@ -15,6 +15,7 @@ import { listRequirementIds, loadState, readEvents } from "./store.ts";
 import { auditRequirement } from "./audit.ts";
 import { computeMetrics } from "./metrics.ts";
 import { blockingDependencies, readyTaskIds } from "./gate.ts";
+import { ownerDisplay } from "./zero-one.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = join(HERE, "..", "web");
@@ -26,6 +27,8 @@ export interface DashboardTask {
   dependsOn: string[];
   attempts: number;
   evidence: number;
+  assignee: string | null;
+  assigneeName: string;
 }
 
 export interface DashboardRequirement {
@@ -75,7 +78,7 @@ function buildRequirement(dir: string, id: string): DashboardRequirement {
     approvedAt: s.spec.approvedAt,
     tasks: s.taskOrder.map((tid) => {
       const t = s.tasks[tid];
-      return { id: tid, title: t.title, status: t.status, dependsOn: [...t.dependsOn], attempts: t.attempts, evidence: t.evidence.length };
+      return { id: tid, title: t.title, status: t.status, dependsOn: [...t.dependsOn], attempts: t.attempts, evidence: t.evidence.length, assignee: t.assignee, assigneeName: ownerDisplay(t.assignee) };
     }),
     ready: readyTaskIds(s),
     blocked,

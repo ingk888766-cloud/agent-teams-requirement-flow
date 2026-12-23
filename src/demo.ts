@@ -1,6 +1,6 @@
 /**
  * Scripted end-to-end demo: one requirement from PRD to DONE, including
- * evidence, metrics, audit and the AgentTeams export fragment.
+ * evidence, metrics, audit and the Zero One dispatch fragment.
  * Writes everything into the target directory (it must not be initialized yet).
  */
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -18,7 +18,7 @@ import {
 } from "./workflow.ts";
 import { generateMetrics } from "./metrics.ts";
 import { auditRequirement } from "./audit.ts";
-import { exportTeamFragment } from "./team-adapter.ts";
+import { exportZeroOne, suggestOwner } from "./zero-one.ts";
 
 const DEMO_TITLE = "导出需求状态看板";
 const DEMO_ID = "REQ-001";
@@ -63,7 +63,8 @@ export function runDemo(dir: string): DemoSummary {
   planRequirement(dir, DEMO_ID);
   // 5. execute in DAG order, each completion needs a real evidence file
   for (const taskId of loadState(dir, DEMO_ID).taskOrder) {
-    startTask(dir, DEMO_ID, taskId, { assignee: "agent:member" });
+    const owner = suggestOwner({ title: loadState(dir, DEMO_ID).tasks[taskId].title });
+    startTask(dir, DEMO_ID, taskId, { assignee: owner.ownerId });
     const rel = `runs/${DEMO_ID}/${taskId}/evidence.md`;
     const abs = join(dir, rel);
     mkdirSync(join(abs, ".."), { recursive: true });
@@ -78,10 +79,10 @@ export function runDemo(dir: string): DemoSummary {
       actor: "agent:member",
     });
   }
-  // 6. metrics, audit, and the AgentTeams export fragment
+  // 6. metrics, audit, and the Zero One dispatch fragment
   const metrics = generateMetrics(dir, loadState(dir, DEMO_ID));
   const audit = auditRequirement(dir, DEMO_ID);
-  exportTeamFragment(dir, DEMO_ID);
+  exportZeroOne(dir, DEMO_ID);
   const state = loadState(dir, DEMO_ID);
   return {
     dir,

@@ -60,13 +60,15 @@
 | `renderReport(dir, id)`（`report.ts`） | 只读 Markdown 报告 |
 | `renderBoard(dir)`（`board.ts`） | 只读多需求看板 |
 
-## AgentTeams 适配（`src/team-adapter.ts`）
+## Zero One 适配（`src/zero-one.ts`）
 
 | 导出 | 说明 |
 | --- | --- |
-| `toAgentTeamsTasks(state)` | 转成 AgentTeams `TeamTask` 形状（`status: pending/in_progress/failed/completed`） |
-| `exportTeamFragment(dir, id)` | 写 `context/<ID>/agent-teams-export.json`（并记 `team_exported` 事件） |
-| `reconcileTeam(dir, id, rawTeamJson, apply?, actor?)` | 读 `TeamState.tasks[]`；`completed` 且依赖 DONE 才回填（`--apply`），`output` 落成证据文件；返回 `{matched, completed, skipped, unresolved}` |
+| `ZERO_ONE_OWNERS` / `loadZeroOneOwners(file?)` | 11 岗位名册（零壹…衡验）/ 读外部 owners.json |
+| `suggestOwner(task)` / `ownerDisplay(assignee)` | 任务标题 → owner 岗位 / 显示名 |
+| `buildZeroOneDispatch(dir, id, ownersFile?)` | 只读：owner 名册 + assignments + 任务板形状 tasks |
+| `exportZeroOne(dir, id, {ownersFile?})` | 写 `context/<ID>/zero-one-dispatch.json`（并记 `zero_one_exported` 事件） |
+| `reconcileZeroOne(dir, id, rawBoardJson, apply?, actor?)` | 读任务板 tasks[]；`completed` 且依赖 DONE 才回填（`--apply`），`output` 落成 `runs/<ID>/<T>/zero-one-output.md`；返回 `matched/completed/skipped/unresolved` | 读 `TeamState.tasks[]`；`completed` 且依赖 DONE 才回填（`--apply`），`output` 落成证据文件；返回 `{matched, completed, skipped, unresolved}` |
 
 ## 演示
 

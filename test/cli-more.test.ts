@@ -53,20 +53,20 @@ test("cli: qa / spec show / spec revise / status list / next", () => {
   assert.match(list.out, /REQ-001/);
 });
 
-test("cli: export-team / reconcile-team (report then apply) / block / fail / complete", () => {
+test("cli: zero-one-export / zero-one-reconcile (dry then apply) / block / fail / complete", () => {
   const ws = plannedWorkspace();
-  const exp = run(["export-team", "REQ-001"], ws);
+  const exp = run(["zero-one-export", "REQ-001"], ws);
   assert.equal(exp.code, 0, exp.err);
   assert.match(exp.out, /"dependencies": \[\]/);
 
   const team = join(ws, "team.json");
   writeFileSync(team, JSON.stringify({ id: "t", tasks: [{ id: "T1", status: "completed", output: "接口定稿" }] }), "utf8");
-  const dry = run(["reconcile-team", "REQ-001", "--file", team], ws);
+  const dry = run(["zero-one-reconcile", "REQ-001", "--file", team], ws);
   assert.equal(dry.code, 0, dry.err);
   assert.match(dry.out, /"completed": \[\s*"T1"\s*\]/);
   const statusBefore = run(["status", "REQ-001"], ws);
   assert.match(statusBefore.out, /"status": "TODO"/);
-  const applied = run(["reconcile-team", "REQ-001", "--file", team, "--apply"], ws);
+  const applied = run(["zero-one-reconcile", "REQ-001", "--file", team, "--apply"], ws);
   assert.equal(applied.code, 0, applied.err);
   const statusAfter = run(["status", "REQ-001"], ws);
   assert.match(statusAfter.out, /"status": "DONE"/);

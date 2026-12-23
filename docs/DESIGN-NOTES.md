@@ -2,8 +2,7 @@
 
 这个项目把两样东西接在一起：
 
-1. **DeepSeek Harness AgentTeams**（`github.com/NanmiCoder/dsh-agent-teams`，MIT）——多智能体协作层：
-   队长建队、可续聊成员、带依赖的任务、成员直达消息、自动续领、实时活动面板、质量门禁。
+1. **Zero One 公司团队**（`zero-one-company-evolution`）——owner 岗位名册（11 个）、任务板、证据支撑的知识与成长图（Growth Neurons）。
 2. **需求交付主线（本项目的设计）**——把人机在需求实现里的分工固化下来：统一入口、物料仓、ID 贯穿、
    SPEC 单点人工审批、DAG 门禁、Task 文件、上下文沉淀、度量。
 
@@ -31,18 +30,18 @@
 | 一次 `complete` 必须带 ≥1 个真实存在的证据文件 | 「上下文」「度量」都需要原始凭据；证据路径绑定任务与时间 |
 | 审计（`audit`）从事件流重放门禁顺序 | 「人不能扭转门禁状态」需要可验证：重放 `task_started` 与依赖的 `task_completed` 序号 |
 | 度量只从 state + events 计算 | 不自报数字；输出 `metrics/<ID>.json` |
-| `export-team` / `reconcile-team` 适配 AgentTeams | 团队协作交给 dsh-agent-teams：导出的任务字段对齐它的 `TeamTask`（id / subject / description / status / dependencies / assignee / output），回填仍走门禁 |
-| 不实现模型调用、不实现 Web UI | 执行由已有 Agent / AgentTeams 负责；本仓库只做「需求交付主线」 |
+| `zero-one-export` / `zero-one-reconcile` 适配 Zero One | 任务按标题关键词归 owner 岗位（衡策/构实/衡验/…），派工是任务板形状的 `tasks[]` 并带 `[reqflow:ID:T]` 标记；回填仍走门禁 |
+| 不实现模型调用 | 执行由已有 Agent / owner 岗位负责；本仓库只做「需求交付主线」，自带只读运行台（`reqflow serve`） |
 | 澄清问题用启发式模板（验收/范围/非功能/用户/成功判据） | 在没有模型的情况下也能先问对人；问题可被 `answer` 逐条回答并写入 SPEC |
 
 ## 3. 没做的 / 边界
 
 - **代码量 / Bug / 人工介入 / 活跃时间的自动采集**：需要接 VCS、CI、测试框架，本项目只记录任务粒度的事件
   （`humanInterventions`、`agentActions`、`gateDenials`、证据数、完成度、lead/cycle time）；`--git` / `--junit` 可附入代码行与测试统计。
-- **Jira / GitLab / 日志系统的 MCP 打通**：本项目用本地物料仓 + AgentTeams 适配器替代。
-- **自动 code review**：AgentTeams 自带质量门禁；本项目不重复造。
+- **Jira / GitLab / 日志系统的 MCP 打通**：本项目用本地物料仓 + Zero One 派工文件替代。
+- **自动 code review**：Zero One 的质量复核（明鉴）不在本仓库内；本项目只提供独立质量任务位。
 - **审批的密码学身份**：审批只要求 `--by <human>` 且拒绝 `agent:*` 身份，没有签名/SSO 级身份校验。
 
 ## 4. 参考
 
-- 上游插件（MIT）：<https://github.com/NanmiCoder/dsh-agent-teams>（本地 fork 版本 `@local/xiaoshe-agent-teams 0.1.29-local.1` 仅用于验证任务字段对齐）
+- Zero One owner 名册：`zero-one-company-evolution`（本地 `owners.json`，11 个岗位；本仓库只用到公开字段）

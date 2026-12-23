@@ -1,0 +1,212 @@
+{
+  "requirementId": "REQ-001",
+  "title": "导出需求状态看板",
+  "generatedAt": "2026-12-23T13:49:56.669Z",
+  "spec": "specs/REQ-001.spec.md",
+  "gate": "gates/REQ-001.gate.json",
+  "owners": [
+    {
+      "id": "zero-one",
+      "displayName": "零壹",
+      "role": "全栈物联网工程助教与同伴（宿主 persona）",
+      "scenes": [
+        "dispatch:coordination",
+        "neuron:memory-owner"
+      ],
+      "owns": [
+        "派工与改派",
+        "组织层判据一致性"
+      ]
+    },
+    {
+      "id": "hengce",
+      "displayName": "衡策",
+      "role": "工程与架构",
+      "scenes": [
+        "dispatch:architecture",
+        "review:performance"
+      ],
+      "owns": [
+        "契约冻结与 DAG 设计",
+        "接口取舍",
+        "性能复核"
+      ]
+    },
+    {
+      "id": "goushi",
+      "displayName": "构实",
+      "role": "工程与运行（平台后端与接口）",
+      "scenes": [
+        "dispatch:backend",
+        "dispatch:data",
+        "neuron:tool-runtime"
+      ],
+      "owns": [
+        "后端接口与数据契约",
+        "工具运行接线"
+      ]
+    },
+    {
+      "id": "zhixu",
+      "displayName": "知序",
+      "role": "工程与成长（知识记忆与文档）",
+      "scenes": [
+        "dispatch:memory",
+        "dispatch:docs",
+        "neuron:growth"
+      ],
+      "owns": [
+        "成员私有/共享记忆与来源校验",
+        "文档与教程交付"
+      ]
+    },
+    {
+      "id": "shouheng",
+      "displayName": "守衡",
+      "role": "工程与运行（可靠性与恢复）",
+      "scenes": [
+        "dispatch:runtime",
+        "neuron:recovery"
+      ],
+      "owns": [
+        "有界执行与停止恢复",
+        "运行故障处置"
+      ]
+    },
+    {
+      "id": "mingjian",
+      "displayName": "明鉴",
+      "role": "独立质量",
+      "scenes": [
+        "dispatch:quality-review",
+        "review:acceptance"
+      ],
+      "owns": [
+        "复核他人实现并给 verdict",
+        "模拟甲方验收执行"
+      ]
+    },
+    {
+      "id": "zhiheng",
+      "displayName": "知衡",
+      "role": "客户与产品（需求与 UX）",
+      "scenes": [
+        "dispatch:product",
+        "dispatch:ux"
+      ],
+      "owns": [
+        "需求确认与范围边界",
+        "UX 场景与验收场景"
+      ]
+    },
+    {
+      "id": "shenxing",
+      "displayName": "慎行",
+      "role": "独立安全",
+      "scenes": [
+        "dispatch:security",
+        "review:admission"
+      ],
+      "owns": [
+        "权限边界与准入核查",
+        "隐私/IP 风险提示"
+      ]
+    },
+    {
+      "id": "hengzhang",
+      "displayName": "衡账",
+      "role": "客户与经营（成本与商务）",
+      "scenes": [
+        "dispatch:cost",
+        "dispatch:business"
+      ],
+      "owns": [
+        "成本与人时测算",
+        "商务输入"
+      ]
+    },
+    {
+      "id": "hengtu",
+      "displayName": "衡图",
+      "role": "客户与体验（界面与可视化）",
+      "scenes": [
+        "dispatch:ui",
+        "dispatch:visual-evidence"
+      ],
+      "owns": [
+        "界面/可视化实现",
+        "界面可用性自测与证据"
+      ]
+    },
+    {
+      "id": "hengyan",
+      "displayName": "衡验",
+      "role": "工程与交付（发布与验收）",
+      "scenes": [
+        "dispatch:release",
+        "review:activation"
+      ],
+      "owns": [
+        "发布清单与版本",
+        "激活回读与回滚步骤"
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "taskId": "T1",
+      "ownerId": "hengce",
+      "displayName": "衡策",
+      "scene": "dispatch:architecture",
+      "why": "架构与契约归衡策"
+    },
+    {
+      "taskId": "T2",
+      "ownerId": "goushi",
+      "displayName": "构实",
+      "scene": "dispatch:backend",
+      "why": "实现与接线归构实"
+    },
+    {
+      "taskId": "T3",
+      "ownerId": "hengyan",
+      "displayName": "衡验",
+      "scene": "dispatch:release",
+      "why": "验收 / 发布归衡验"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "subject": "确认接口与数据模型",
+      "description": "reqflow REQ-001 T1 → 衡策（hengce，dispatch:architecture）. See tasks/REQ-001/T1.md and specs/REQ-001.spec.md. Dependencies must be DONE before this task can run (gate enforced by reqflow). [reqflow:REQ-001:T1]",
+      "status": "completed",
+      "dependencies": [],
+      "assignee": "hengce",
+      "ref": "[reqflow:REQ-001:T1]"
+    },
+    {
+      "id": "T2",
+      "subject": "实现需求",
+      "description": "reqflow REQ-001 T2 → 构实（goushi，dispatch:backend）. See tasks/REQ-001/T2.md and specs/REQ-001.spec.md. Dependencies must be DONE before this task can run (gate enforced by reqflow). [reqflow:REQ-001:T2]",
+      "status": "completed",
+      "dependencies": [
+        "T1"
+      ],
+      "assignee": "goushi",
+      "ref": "[reqflow:REQ-001:T2]"
+    },
+    {
+      "id": "T3",
+      "subject": "补齐测试与回归",
+      "description": "reqflow REQ-001 T3 → 衡验（hengyan，dispatch:release）. See tasks/REQ-001/T3.md and specs/REQ-001.spec.md. Dependencies must be DONE before this task can run (gate enforced by reqflow). [reqflow:REQ-001:T3]",
+      "status": "completed",
+      "dependencies": [
+        "T1",
+        "T2"
+      ],
+      "assignee": "hengyan",
+      "ref": "[reqflow:REQ-001:T3]"
+    }
+  ]
+}

@@ -3,16 +3,16 @@
   "title": "导出需求状态看板",
   "phase": "DONE",
   "gen": 1,
-  "createdAt": "2026-12-23T11:01:36.553Z",
-  "updatedAt": "2026-12-23T11:01:36.744Z",
+  "createdAt": "2026-12-23T13:49:56.462Z",
+  "updatedAt": "2026-12-23T13:49:56.640Z",
   "prd": "requirements/REQ-001/prd.md",
   "qa": "requirements/REQ-001/qa.json",
   "spec": {
     "file": "specs/REQ-001.spec.md",
     "approvedBy": "demo-owner",
-    "approvedAt": "2026-12-23T11:01:36.639Z",
-    "approvedHash": "fadefb0d2e37b8bfbb92ce16ab22e791a1e3d94e5370627b68048b72b1b43a7f",
-    "draftHash": "fadefb0d2e37b8bfbb92ce16ab22e791a1e3d94e5370627b68048b72b1b43a7f"
+    "approvedAt": "2026-12-23T13:49:56.543Z",
+    "approvedHash": "1cdbfce533c479ed6c42839e9cbaa123bf4902d37f7f026cc22924b588350f0d",
+    "draftHash": "1cdbfce533c479ed6c42839e9cbaa123bf4902d37f7f026cc22924b588350f0d"
   },
   "gate": {
     "file": "gates/REQ-001.gate.json"
@@ -23,15 +23,15 @@
       "title": "确认接口与数据模型",
       "dependsOn": [],
       "status": "DONE",
-      "assignee": "agent:member",
+      "assignee": "hengce",
       "attempts": 1,
-      "startedAt": "2026-12-23T11:01:36.678Z",
-      "finishedAt": "2026-12-23T11:01:36.691Z",
+      "startedAt": "2026-12-23T13:49:56.574Z",
+      "finishedAt": "2026-12-23T13:49:56.588Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T1/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T11:01:36.691Z",
+          "at": "2026-12-23T13:49:56.588Z",
           "by": "agent:member",
           "note": "T1 完成：按任务文件的验收标准交付，并附上证据文件。"
         }
@@ -46,15 +46,15 @@
         "T1"
       ],
       "status": "DONE",
-      "assignee": "agent:member",
+      "assignee": "goushi",
       "attempts": 1,
-      "startedAt": "2026-12-23T11:01:36.704Z",
-      "finishedAt": "2026-12-23T11:01:36.717Z",
+      "startedAt": "2026-12-23T13:49:56.600Z",
+      "finishedAt": "2026-12-23T13:49:56.612Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T2/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T11:01:36.716Z",
+          "at": "2026-12-23T13:49:56.612Z",
           "by": "agent:member",
           "note": "T2 完成：按任务文件的验收标准交付，并附上证据文件。"
         }
@@ -70,15 +70,15 @@
         "T2"
       ],
       "status": "DONE",
-      "assignee": "agent:member",
+      "assignee": "hengyan",
       "attempts": 1,
-      "startedAt": "2026-12-23T11:01:36.729Z",
-      "finishedAt": "2026-12-23T11:01:36.744Z",
+      "startedAt": "2026-12-23T13:49:56.628Z",
+      "finishedAt": "2026-12-23T13:49:56.640Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T3/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T11:01:36.744Z",
+          "at": "2026-12-23T13:49:56.640Z",
           "by": "agent:member",
           "note": "T3 完成：按任务文件的验收标准交付，并附上证据文件。"
         }

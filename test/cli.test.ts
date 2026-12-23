@@ -43,7 +43,7 @@ test("cli: demo runs the whole pipeline into a fresh directory", () => {
   assert.equal(summary.tasks, 3);
   assert.ok(existsSync(join(dir, "context", "REQ-001", "events.jsonl")));
   assert.ok(existsSync(join(dir, "metrics", "REQ-001.json")));
-  assert.ok(existsSync(join(dir, "context", "REQ-001", "agent-teams-export.json")));
+  assert.ok(existsSync(join(dir, "context", "REQ-001", "zero-one-dispatch.json")));
 });
 
 test("cli: --version prints the package version", () => {

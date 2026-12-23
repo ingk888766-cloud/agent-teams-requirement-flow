@@ -67,9 +67,10 @@ test("plugin enforces gate order and evidence, then completes and audits", async
   const metrics = await call({ action: "metrics", workspace: dir, id: "REQ-001" });
   assert.equal(metrics.ok, true);
   assert.equal((JSON.parse(metrics.text) as { completion: number }).completion, 1);
-  const exp = await call({ action: "export-team", workspace: dir, id: "REQ-001" });
+  const exp = await call({ action: "zero-one-export", workspace: dir, id: "REQ-001" });
   assert.equal(exp.ok, true, exp.text);
-  assert.match(exp.text, /T1 \[completed\]/);
+  assert.match(exp.text, /T1 → /);
+  assert.match(exp.text, /zero-one-dispatch\.json/);
 });
 
 test("plugin registers the /requirement-flow/ dashboard route when webServer exists", async () => {

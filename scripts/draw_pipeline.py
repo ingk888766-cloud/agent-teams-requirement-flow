@@ -60,7 +60,7 @@ XS = [48, 344, 640, 936, 1232]
 g = [rect(0, 0, 1600, 900, BG, r=0)]
 g.append(text(48, 40, "agent-teams-requirement-flow / pipeline", 15, TEAL, 700))
 g.append(text(48, 86, "一条需求的主线：SPEC 审批 → 门禁 DAG → Task → 证据 → 度量", 34, INK, 700))
-g.append(text(48, 118, "零依赖 TypeScript CLI + 库 · 与 DeepSeek Harness AgentTeams 任务板互通（export / reconcile）· 人类只做两件事：回答澄清、审批 SPEC", 13.6, MUTED, 400))
+g.append(text(48, 118, "零依赖 TypeScript CLI + 库 · 与 Zero One 公司团队（owner 岗位 / 任务板）互通（zero-one-export / zero-one-reconcile）· 人类只做两件事：回答澄清、审批 SPEC", 13.6, MUTED, 400))
 g.append(text(1552, 40, "pipeline.svg · v0.1.0", 12, MUTED, 400, "end"))
 g.append('<path d="M48 136H1552" stroke="#CFC8B8" stroke-width="1.6"/>')
 
@@ -119,11 +119,11 @@ for i, (t, ls) in enumerate(gates):
     for j, ln in enumerate(ls):
         g.append(text(x + 14, 586 + j * 17, "· " + ln, 10.8, INK, 400))
 
-# AgentTeams adapter band
+# Zero One adapter band
 g.append(rect(48, 654, 1504, 78, "#E9F1F7", "#C6D8E8", 10, 1.3))
-g.append(text(64, 680, "AgentTeams 适配", 13.8, BLUE, 700))
-g.append(text(64, 702, "export-team：导出 AgentTeams 形状的 tasks（id / subject / description / status / dependencies / assignee / output）→ 队长用 agent_teams_create_task 建任务", 11.2, INK, 400))
-g.append(text(64, 721, "reconcile-team：读 team.json（TeamState.tasks[]），completed 且依赖全 DONE 的任务才回填（--apply），output 落成证据文件 runs/<ID>/<T>/agent-teams-output.md", 11.2, INK, 400))
+g.append(text(64, 680, "Zero One 适配", 13.8, BLUE, 700))
+g.append(text(64, 702, "zero-one-export：任务标题 → owner 岗位（衡策·架构 / 构实·实现 / 衡验·验收 / 明鉴·质量 / 知序·文档 …）→ 写 context/<ID>/zero-one-dispatch.json", 11.2, INK, 400))
+g.append(text(64, 721, "zero-one-reconcile：读任务板 tasks[]（按 T-id 或 [reqflow:ID:T] 标记匹配）→ completed 且依赖全 DONE 才回填（--apply）→ output 落成证据 runs/<ID>/<T>/zero-one-output.md", 11.2, INK, 400))
 
 # Invariants band
 g.append(text(48, 764, "八条不变量", 14.6, INK, 700))
@@ -134,13 +134,13 @@ g.append(rect(48, 786, 1504, 50, DEEP, r=11))
 g.append(text(72, 816, "一句话", 14, "#9FD6CB", 700))
 g.append(text(152, 816, "AI 按 SPEC 拆任务、按门禁执行；人只回答问题和审批 SPEC。每一步都有事件、证据与可重放的审计。", 13.2, "#FFFFFF", 500))
 
-g.append(text(48, 872, "github.com/ingk888766-cloud/agent-teams-requirement-flow · MIT · 设计来源与边界见 docs/DESIGN-NOTES.md", 11.4, MUTED, 400))
+g.append(text(48, 872, "github.com/ingk888766-cloud/agent-teams-requirement-flow · MIT · 设计约定与边界见 docs/DESIGN-NOTES.md", 11.4, MUTED, 400))
 g.append(text(1552, 872, "SPEC → gate DAG → task → evidence → metrics", 12, TEAL, 700, "end"))
 
 doc = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" '
     f'font-family="{FONT}"><title>agent-teams-requirement-flow pipeline</title>'
-    "<desc>Requirement delivery pipeline: PRD -> clarify -> SPEC -> human approval -> gate DAG -> tasks -> evidence -> metrics -> audit, with AgentTeams adapter.</desc>"
+    "<desc>Requirement delivery pipeline: PRD -> clarify -> SPEC -> human approval -> gate DAG -> tasks -> evidence -> metrics -> audit, with Zero One owner adapter.</desc>"
     + "".join(g) + "</svg>"
 )
 (OUT / "pipeline.svg").write_text(doc, encoding="utf-8")

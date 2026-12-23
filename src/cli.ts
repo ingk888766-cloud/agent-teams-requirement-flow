@@ -36,7 +36,7 @@ import { auditRequirement } from "./audit.ts";
 import { renderReport } from "./report.ts";
 import { renderBoard } from "./board.ts";
 import { createDashboardServer } from "./server.ts";
-import { exportTeamFragment, reconcileTeam } from "./team-adapter.ts";
+import { exportZeroOne, reconcileZeroOne } from "./zero-one.ts";
 import { runDemo } from "./demo.ts";
 import type { Evidence, TaskInput } from "./types.ts";
 
@@ -113,8 +113,8 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   report <ID> [--out <file.md>] [--git] [--junit <file>]   read-only markdown summary (state, tasks, evidence, metrics, audit)
   board                                              read-only markdown table of all requirements (phase, done, ready, blocked)
   serve [--port 4180]                                local read-only web dashboard (http://127.0.0.1:4180/)
-  export-team <ID>                                   AgentTeams-shaped tasks fragment
-  reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
+  zero-one-export <ID> [--owners <file>]             Zero One owner dispatch fragment (owner per task)
+  zero-one-reconcile <ID> --file <board.json> [--apply]   read a Zero One task board file, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
   --version, -V                                      print the version
   help                                               this text
@@ -126,7 +126,7 @@ function print(v: unknown): void {
   console.log(JSON.stringify(v, null, 2));
 }
 
-const WRITE_COMMANDS = new Set(["prd", "clarify", "answer", "spec", "plan", "start", "complete", "block", "fail", "reconcile-team"]);
+const WRITE_COMMANDS = new Set(["prd", "clarify", "answer", "spec", "plan", "start", "complete", "block", "fail", "zero-one-reconcile"]);
 
 export function runCli(argv: string[]): number {
   if (argv[0] === "--version" || argv[0] === "-V") {
@@ -336,18 +336,18 @@ export function runCli(argv: string[]): number {
         }
         return 0;
       }
-      case "export-team": {
+      case "zero-one-export": {
         const id = pos[1];
-        if (!id) throw new FlowError("usage: reqflow export-team <ID>", 1);
-        print(exportTeamFragment(wd, id));
+        if (!id) throw new FlowError("usage: reqflow zero-one-export <ID> [--owners <owners.json>]", 1);
+        print(exportZeroOne(wd, id, { ownersFile: one(flags, "owners") }));
         return 0;
       }
-      case "reconcile-team": {
+      case "zero-one-reconcile": {
         const id = pos[1];
         const file = one(flags, "file");
-        if (!id || !file) throw new FlowError("usage: reqflow reconcile-team <ID> --file <team.json> [--apply]", 1);
+        if (!id || !file) throw new FlowError("usage: reqflow zero-one-reconcile <ID> --file <board.json> [--apply]", 1);
         const raw = JSON.parse(readFileSync(resolve(file), "utf8")) as unknown;
-        print(reconcileTeam(wd, id, raw, has(flags, "apply"), one(flags, "actor")));
+        print(reconcileZeroOne(wd, id, raw, has(flags, "apply"), one(flags, "actor")));
         return 0;
       }
       case "demo": {
