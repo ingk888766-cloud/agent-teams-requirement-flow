@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 53 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 57 tests passing
 
 ---
 
@@ -202,8 +202,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 53
-ℹ pass 53
+ℹ tests 57
+ℹ pass 57
 ℹ fail 0
 ```
 
@@ -223,6 +223,7 @@ $ node --test "test/*.test.ts"
 - `test/store.test.ts` — init 重复/未初始化；ID 分配与校验；unknown id；workspace 相对路径与越界；过期锁（>60 s）被替换
 - `test/cli-errors.test.ts` — CLI 错误路径：未知命令 / 缺参数 / 未知 ID；approve 缺 --by；start 未知任务；complete 缺 --evidence（exit 1）
 - `test/cli-extra.test.ts` — `--workspace` 相对路径 + `board`；`metrics --git` 只在 git 仓库且给了才出 `vcs`；approve 拒非法任务块
+- `test/audit-more.test.ts` — DRAFT 审计（8 项、无 spec hash、无 gate）；篡改 SPEC 后 spec-hash fail；删 gate / 任务文件 fail；export 前未 plan 报错；reconcile 跳过 in_progress
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 

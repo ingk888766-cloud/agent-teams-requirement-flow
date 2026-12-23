@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0 — 2026-12-23
+
+### Tests
+
+- 57 `node:test` cases (was 53): audit failure paths — fresh DRAFT (8 checks, no spec-hash/gate), tampered SPEC
+  (spec-hash fails), deleted gate file / task file, export before plan, reconcile in-progress skipped.
+- Coverage: lines 96.96% · branches 75.59% · functions 95.68%.
+
 ## 0.14.0 — 2026-12-23
 
 ### Added
