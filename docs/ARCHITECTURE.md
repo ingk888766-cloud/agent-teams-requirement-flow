@@ -16,7 +16,7 @@ PRD ──bind──▶ requirements/<ID>/prd.md（原文，不改一字）
   ├──complete──▶ 必须 RUNNING + summary + ≥1 个存在的证据文件 → DONE
   ├──metrics───▶ metrics/<ID>.json（只从 state + events 计算）
   ├──audit─────▶ 不变量逐条核对（10 项，任一失败 exit 1）
-  └──zero-one-export / zero-one-reconcile ─▶ 与 Zero One 团队的任务板互通
+  └──zero-one-export / zero-one-push / zero-one-reconcile ─▶ 与 Zero One 团队的任务板互通
 ```
 
 ## 2. 状态机
@@ -75,6 +75,7 @@ metrics/<ID>.json
 
 - `zero-one-export <ID>` 写 `context/<ID>/zero-one-dispatch.json`（`{requirementId, spec, gate, owners, assignments, tasks}`）；
   队长按顺序 `agent_teams_create_task` 建任务。
+- `zero-one-push <ID> --team team.json [--apply]` 把 reqflow 任务按 DAG 顺序写进 Zero One 任务板（备份 + 原子写 + 按 ref 幂等）；
 - `zero-one-reconcile <ID> --file board.json [--apply]` 读取任务板 `tasks[]`（按 id / ref / `[reqflow:ID:T]` 标记匹配）：
   id 对齐；`completed` 的任务在**门禁允许时**（依赖已 DONE）通过正常路径 start → complete，
   并把 `output` 写成 `runs/<ID>/<T>/zero-one-output.md` 作为证据；`--apply` 才落状态。

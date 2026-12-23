@@ -46,6 +46,20 @@ reqflow zero-one-export REQ-001 [--owners <owners.json>]
 }
 ```
 
+## 1b. 写进 Zero One 任务板（zero-one-push）
+
+```bash
+# 先看（不改文件）
+reqflow zero-one-push REQ-001 --team D:/.../.agent-teams/zero-one-company-ws2/team.json
+# 真正写
+reqflow zero-one-push REQ-001 --team D:/.../.agent-teams/zero-one-company-ws2/team.json --apply
+```
+
+- 在 `team.json` 的 `tasks[]` 里按 DAG 顺序为每个 reqflow 任务追加一条：新 id `t<taskSeq+1>`、`status: pending`、`assignee: <ownerId>`、`dependencies: [板上 id]`、`description` 带 `[reqflow:ID:T]`；同步更新 `taskSeq`。
+- 默认 dry-run；`--apply` 时先备份 `team.json.bak-reqflow-<ts>`，再用临时文件原子替换。
+- 幂等：板上已有对应 ref 的任务会跳过（返回 `existing`）。
+- 依赖在板上找不到时拒绝写（提示 `push in DAG order`）。
+
 ## 2. 从 Zero One 任务板回到 reqflow（zero-one-reconcile）
 
 任务板文件可以是 `{ "tasks": [...] }`，也可以包一层 `{ "team": { "tasks": [...] } }`（team.json 的形状）。

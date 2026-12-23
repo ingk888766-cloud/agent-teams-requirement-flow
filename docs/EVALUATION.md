@@ -28,7 +28,7 @@
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
 - **审计（2）**：健康 workspace 通过；篡改 SPEC 或删证据后失败。
-- **Zero One 适配（5）**：11 岗位名册 + suggestOwner（衡策/构实/衡验/衡图/零壹兜底）；exportZeroOne 派工与 ref 标记；dry 预演；apply 级联 + 证据落盘；ref 标记匹配；外部 owners.json。
+- **Zero One 适配（6）**：11 岗位名册 + suggestOwner（衡策/构实/衡验/衡图/零壹兜底）；exportZeroOne 派工与 ref 标记；dry 预演；apply 级联 + 证据落盘；ref 标记匹配；外部 owners.json；`pushZeroOneBoard`（dry/apply、备份、t 编号、依赖映射、幂等）。
 - **CLI 端到端（4）**：`demo` 全链路（含产物文件存在性）；`init → … → audit` 全链路，`GATE DENIED` 退出码 2，无证据 complete 被拒；`--version`；workspace 锁被占 → busy（exit 1）。
 - **DSH 插件（2）**：mock ctx 注册 + 审批流；门禁拒绝 + 证据必需 + 完成 + audit + metrics + zero-one-export。
 - **锁（3）**：外部持有 `.reqflow.lock` → workflow 调用 fast-fail busy；同进程可重入（嵌套 start/complete 成功）且调用后释放；两个并发 CLI `start` 同一任务 → 恰好一个成功（attempts=1）。

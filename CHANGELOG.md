@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.0 — 2026-12-23
+
+### Added
+
+- **`zero-one-push <ID> --team <team.json> [--apply]`** — write the reqflow tasks into a Zero One task board:
+  DAG-ordered append of `t<taskSeq+1>` tasks (status pending, assignee = ownerId, dependencies = board ids,
+  description keeps `[reqflow:ID:T]`), taskSeq updated; dry-run by default; `--apply` backs up
+  `team.json.bak-reqflow-<ts>` and writes atomically; idempotent by ref. DSH tool action `zero-one-push`.
+
+### Tests
+
+- 69 `node:test` cases: pushZeroOneBoard (dry / apply / backup / ids / dependency mapping / idempotent).
+
 ## 0.20.0 — 2026-12-23
 
 ### Changed (rewrite)

@@ -28,7 +28,7 @@ import { auditRequirement } from "../src/audit.ts";
 import { renderReport } from "../src/report.ts";
 import { renderBoard } from "../src/board.ts";
 import { dashboardRoute } from "../src/server.ts";
-import { exportZeroOne, reconcileZeroOne } from "../src/zero-one.ts";
+import { exportZeroOne, pushZeroOneBoard, reconcileZeroOne } from "../src/zero-one.ts";
 
 export const name = "requirement-flow";
 export const inject = ["tools"];
@@ -87,10 +87,10 @@ export function apply(ctx, config = {}) {
       "需求流水线（SPEC 审批 + 门禁 DAG + Task + 证据 + 度量 + 审计）。按 action 调用：" +
       "bind（绑定 PRD 到需求 ID）→ clarify（生成澄清问题）→ answer（人回答）→ spec-draft（生成 SPEC）→ " +
       "spec-approve（必须 --by 人类，唯一人工审批点）→ plan（按 SPEC 生成门禁 DAG 与 Task 文件）→ " +
-      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / zero-one-export / zero-one-reconcile / status。" +
+      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / zero-one-export / zero-one-reconcile / zero-one-push / status。" +
       "状态机：DRAFT → CLARIFYING → SPEC_READY → SPEC_APPROVED → TASKS_READY → RUNNING → (BLOCKED|FAILED) → DONE。",
     properties: {
-      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | board | zero-one-export | zero-one-reconcile" },
+      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | board | zero-one-export | zero-one-reconcile | zero-one-push" },
       workspace: { type: "string", description: "reqflow 物料仓目录（缺省用插件配置 workspace 或当前 cwd）" },
       id: { type: "string", description: "需求 ID，如 REQ-001" },
       title: { type: "string", description: "bind：需求标题" },
@@ -200,6 +200,11 @@ export function apply(ctx, config = {}) {
           const f = exportZeroOne(ws, id, { ownersFile: args.owners ? String(args.owners) : undefined });
           return `已导出 Zero One 派工：${f.tasks.length} 个任务 → context/${id}/zero-one-dispatch.json\n` +
             f.assignments.map((a) => `${a.taskId} → ${a.displayName}（${a.ownerId}，${a.scene}）`).join("\n");
+        }
+        case "zero-one-push": {
+          const tf = str(args.teamFile) || str(args.file);
+          if (!tf) throw new Error("zero-one-push 需要 teamFile（Zero One team.json 路径）");
+          return oneLine(pushZeroOneBoard(ws, id, tf, args.apply === true, { ownersFile: args.owners ? String(args.owners) : undefined }));
         }
         case "zero-one-reconcile": {
           const f = str(args.file) || str(args.teamFile);

@@ -130,7 +130,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 | 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
 | 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计，`--junit` 附测试统计）+ 10 项检查逐条核对（事件重放） |
 | 报告 | `report` / `board` | 只读 Markdown（单需求详情；多需求一行一个：阶段/完成/就绪/阻塞） |
-| 团队适配 | `zero-one-export` / `zero-one-reconcile` | `zero-one-dispatch.json`（owner 岗位 + 任务板形状）；读任务板回填（`--apply`，仍走门禁） |
+| 团队适配 | `zero-one-export` / `zero-one-push` / `zero-one-reconcile` | `zero-one-dispatch.json`（owner 岗位 + 任务板形状）；入板（`--apply`，备份 + 原子写）；读任务板回填（`--apply`，仍走门禁） |
 
 ### 三条硬门禁
 
@@ -189,6 +189,7 @@ Zero One Collective Intelligence（`zero-one-company-evolution`）的 owner 名�
 - **回填**：`reqflow zero-one-reconcile REQ-001 --file <board.json> [--apply]` 读任务板 `tasks[]`（或 `{team:{tasks}}`），
   按 `id` / `REQ-001:T1` / `ref` / description 里的 `[reqflow:REQ-001:T1]` 匹配；只有 `status=completed` **且** 依赖全 `DONE`
   的任务才回填；`output` 写成 `runs/<ID>/<T>/zero-one-output.md` 证据；`--apply` 才落状态。
+- **入板**：`reqflow zero-one-push REQ-001 --team <team.json> [--apply]` 把 REQ-001 的任务按 DAG 顺序写进 Zero One 任务板（新 id `t<N>`，assignee = ownerId，dependencies = 板上的 id，description 保留 `[reqflow:REQ-001:T1]`）；默认 dry-run，`--apply` 才写（先备份 `team.json.bak-reqflow-<ts>`，原子写）；按 ref 幂等，已有任务跳过。
 - 详见 [docs/INTEGRATION.md](./docs/INTEGRATION.md)。
 
 
@@ -213,7 +214,7 @@ $ node --test "test/*.test.ts"
 - `test/gate.test.ts` — DAG 校验（重复 / 未知 / 自依赖 / 环）、拓扑序、任务输入校验
 - `test/workflow.test.ts` — 阶段推进、审批规则（agent 被拒）、门禁拒绝（`exit 2`）、证据必需、失败重试、SPEC 篡改检测、改口 `gen+1`
 - `test/audit.test.ts` — 健康 workspace 审计通过；篡改 SPEC / 删除证据后审计失败
-- `test/zero-one.test.ts` — 11 岗位名册 + `suggestOwner`（衡策/构实/衡验/衡图/零壹兜底）；`exportZeroOne` 派工与 ref 标记；`reconcileZeroOne` dry/apply 级联 + ref 匹配 + 外部 owners.json
+- `test/zero-one.test.ts` — 11 岗位名册 + `suggestOwner`（衡策/构实/衡验/衡图/零壹兜底）；`exportZeroOne` 派工与 ref 标记；`reconcileZeroOne` dry/apply 级联 + ref 匹配 + 外部 owners.json；`pushZeroOneBoard`（dry/apply、备份、t 编号、依赖映射、幂等）
 - `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度、`--version`、workspace 互斥锁（busy → exit 1）
 - `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计；webServer 存在时注册 `/requirement-flow/` 路由
 - `test/server.test.ts` — 运行台：`dashboardState` 汇总 / `dashboardRoute`（HTML、重定向、JSON、404）/ `createDashboardServer` HTTP

@@ -68,6 +68,7 @@
 | `suggestOwner(task)` / `ownerDisplay(assignee)` | 任务标题 → owner 岗位 / 显示名 |
 | `buildZeroOneDispatch(dir, id, ownersFile?)` | 只读：owner 名册 + assignments + 任务板形状 tasks |
 | `exportZeroOne(dir, id, {ownersFile?})` | 写 `context/<ID>/zero-one-dispatch.json`（并记 `zero_one_exported` 事件） |
+| `pushZeroOneBoard(dir, id, teamFile, apply?, {ownersFile?})` | 把任务按 DAG 顺序追加进 Zero One `team.json`（t<N>、pending、ownerId、dependencies=板 id）；dry-run 默认；apply 先备份 `.bak-reqflow-<ts>` 再原子写；按 ref 幂等 |
 | `reconcileZeroOne(dir, id, rawBoardJson, apply?, actor?)` | 读任务板 tasks[]；`completed` 且依赖 DONE 才回填（`--apply`），`output` 落成 `runs/<ID>/<T>/zero-one-output.md`；返回 `matched/completed/skipped/unresolved` | 读 `TeamState.tasks[]`；`completed` 且依赖 DONE 才回填（`--apply`），`output` 落成证据文件；返回 `{matched, completed, skipped, unresolved}` |
 
 ## 演示

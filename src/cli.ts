@@ -36,7 +36,7 @@ import { auditRequirement } from "./audit.ts";
 import { renderReport } from "./report.ts";
 import { renderBoard } from "./board.ts";
 import { createDashboardServer } from "./server.ts";
-import { exportZeroOne, reconcileZeroOne } from "./zero-one.ts";
+import { exportZeroOne, pushZeroOneBoard, reconcileZeroOne } from "./zero-one.ts";
 import { runDemo } from "./demo.ts";
 import type { Evidence, TaskInput } from "./types.ts";
 
@@ -114,6 +114,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   board                                              read-only markdown table of all requirements (phase, done, ready, blocked)
   serve [--port 4180]                                local read-only web dashboard (http://127.0.0.1:4180/)
   zero-one-export <ID> [--owners <file>]             Zero One owner dispatch fragment (owner per task)
+  zero-one-push <ID> --team <team.json> [--apply]    create the reqflow tasks on the Zero One task board (dry by default)
   zero-one-reconcile <ID> --file <board.json> [--apply]   read a Zero One task board file, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
   --version, -V                                      print the version
@@ -126,7 +127,7 @@ function print(v: unknown): void {
   console.log(JSON.stringify(v, null, 2));
 }
 
-const WRITE_COMMANDS = new Set(["prd", "clarify", "answer", "spec", "plan", "start", "complete", "block", "fail", "zero-one-reconcile"]);
+const WRITE_COMMANDS = new Set(["prd", "clarify", "answer", "spec", "plan", "start", "complete", "block", "fail", "zero-one-reconcile", "zero-one-push"]);
 
 export function runCli(argv: string[]): number {
   if (argv[0] === "--version" || argv[0] === "-V") {
@@ -340,6 +341,13 @@ export function runCli(argv: string[]): number {
         const id = pos[1];
         if (!id) throw new FlowError("usage: reqflow zero-one-export <ID> [--owners <owners.json>]", 1);
         print(exportZeroOne(wd, id, { ownersFile: one(flags, "owners") }));
+        return 0;
+      }
+      case "zero-one-push": {
+        const id = pos[1];
+        const team = one(flags, "team") || one(flags, "file");
+        if (!id || !team) throw new FlowError("usage: reqflow zero-one-push <ID> --team <team.json> [--apply] [--owners <owners.json>]", 1);
+        print(pushZeroOneBoard(wd, id, resolve(team), has(flags, "apply"), { ownersFile: one(flags, "owners") }));
         return 0;
       }
       case "zero-one-reconcile": {

@@ -98,6 +98,7 @@ The DSH plugin registers the same page at `/requirement-flow/` on the host web s
 - `zero-one-export <ID> [--owners owners.json]` → `context/<ID>/zero-one-dispatch.json`: each task mapped to a Zero One owner
   (衡策 架构 / 构实 实现 / 衡验 验收 / 明鉴 质量 / 知序 文档 / 衡图 界面 / 慎行 安全 / 守衡 恢复 / 衡账 成本 / 知衡 需求 / 零壹 兜底),
   task-board-shaped `tasks[]` with `assignee` + `ref: [reqflow:ID:T]`.
+- `zero-one-push <ID> --team team.json [--apply]` → appends reqflow tasks to the Zero One task board (t<N> ids, assignee=owner, dependencies=board ids, ref marker; dry-run by default, backs up and writes atomically).
 - `zero-one-reconcile <ID> --file <board.json> [--apply]` → reads `{tasks:[...]}` (or `{team:{tasks:[...]}}`), matches by id / ref /
   marker in description; a `completed` task is applied only when its dependencies are `DONE`, and its `output` becomes
   `runs/<ID>/<T>/zero-one-output.md` evidence.

@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, writeFileSync, mkdtempSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   ZERO_ONE_OWNERS,
   exportZeroOne,
   loadZeroOneOwners,
+  pushZeroOneBoard,
   ownerDisplay,
   reconcileZeroOne,
   suggestOwner,
@@ -79,4 +80,31 @@ test("loadZeroOneOwners reads an external owners.json", () => {
   assert.equal(owners.length, 1);
   assert.equal(owners[0].displayName, "衡策");
   assert.deepEqual(owners[0].owns, ["契约冻结与 DAG 设计"]);
+});
+
+test("pushZeroOneBoard appends owner tasks to team.json, dry then apply, idempotent", () => {
+  const { dir, id } = readyWorkspace();
+  const tmp = mkdtempSync(join(tmpdir(), "z-one-board-"));
+  const teamFile = join(tmp, "team.json");
+  writeFileSync(
+    teamFile,
+    JSON.stringify({ id: "team-x", taskSeq: 7, tasks: [{ id: "t7", subject: "old", status: "completed", assignee: "goushi", dependencies: [] }] }),
+    "utf8",
+  );
+  const dry = pushZeroOneBoard(dir, id, teamFile, false);
+  assert.deepEqual(dry.added.map((a) => a.boardId), ["t8", "t9", "t10"]);
+  assert.equal(JSON.parse(readFileSync(teamFile, "utf8")).tasks.length, 1);
+  const r = pushZeroOneBoard(dir, id, teamFile, true);
+  assert.ok(r.backup && existsSync(r.backup));
+  const j = JSON.parse(readFileSync(teamFile, "utf8")) as { tasks: { id: string; subject: string; description: string; status: string; assignee: string; dependencies: string[] }[]; taskSeq: number };
+  assert.equal(j.tasks.length, 4);
+  assert.equal(j.taskSeq, 10);
+  const t8 = j.tasks.find((x) => x.id === "t8")!;
+  assert.equal(t8.assignee, "hengce");
+  assert.equal(t8.status, "pending");
+  assert.match(t8.description, /\[reqflow:REQ-001:T1\]/);
+  assert.deepEqual(j.tasks.find((x) => x.id === "t10")!.dependencies, ["t8", "t9"]);
+  const again = pushZeroOneBoard(dir, id, teamFile, true);
+  assert.equal(again.added.length, 0);
+  assert.equal(again.existing.length, 3);
 });

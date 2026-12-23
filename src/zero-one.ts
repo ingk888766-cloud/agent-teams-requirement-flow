@@ -8,7 +8,7 @@
  * direction reads the company's team.json tasks[] back into requirement state
  * (the gate is still enforced: completed + dependencies DONE).
  */
-import { readFileSync } from "node:fs";
+import { copyFileSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FlowError, appendEvent, loadState, nowIso, toWorkspaceRelative, writeText } from "./store.ts";
 import { blockingDependencies } from "./gate.ts";
@@ -271,4 +271,90 @@ export function reconcileZeroOne(
     appendEvent(dir, id, "zero_one_reconciled", actor, { matched: result.matched, completed: result.completed, skipped: result.skipped.length });
   }
   return result;
+}
+
+
+export interface ZeroOnePushResult {
+  teamFile: string;
+  dryRun: boolean;
+  added: { taskId: string; boardId: string; assignee: string; dependsOn: string[] }[];
+  existing: { taskId: string; boardId: string }[];
+  taskSeq: number;
+  backup?: string;
+}
+
+/**
+ * Push the requirement's dispatch into a Zero One task board (team.json): append one
+ * pending task per reqflow task (assignee = owner id, dependencies = board ids in DAG
+ * order, description keeps the [reqflow:ID:T] ref). Dry run by default; `apply` writes
+ * atomically after a .bak-reqflow-<ts> backup. Existing tasks matched by ref are skipped
+ * (idempotent). Never modifies anything but the given team file (and our event log).
+ */
+export function pushZeroOneBoard(
+  dir: string,
+  id: string,
+  teamFile: string,
+  apply = false,
+  opts: { ownersFile?: string } = {},
+): ZeroOnePushResult {
+  const dispatch = buildZeroOneDispatch(dir, id, opts.ownersFile);
+  if (dispatch.tasks.length === 0) throw new FlowError(`requirement ${id} has no planned tasks yet (run "plan" after SPEC approval)`, 1);
+  const raw = JSON.parse(readFileSync(teamFile, "utf8")) as { tasks?: unknown; taskSeq?: number; [k: string]: unknown };
+  if (!Array.isArray(raw.tasks)) throw new FlowError("team file has no tasks[] array", 1);
+  const board = raw.tasks as (ZeroOneTaskLike & { id: string; subject?: string; description?: string; status?: string; assignee?: string; dependencies?: string[] })[];
+  const byTask = new Map<string, string>();
+  const existing: { taskId: string; boardId: string }[] = [];
+  for (const t of dispatch.tasks) {
+    const hit = board.find((b) => b.id === t.id || b.id === `${id}:${t.id}` || b.ref === t.ref || (typeof b.description === "string" && b.description.includes(t.ref)));
+    if (hit) {
+      byTask.set(t.id, hit.id);
+      existing.push({ taskId: t.id, boardId: hit.id });
+    }
+  }
+  let seq = Number(raw.taskSeq ?? 0) || 0;
+  for (const b of board) {
+    const m = /^t(\d+)$/.exec(String(b.id));
+    if (m) seq = Math.max(seq, Number(m[1]));
+  }
+  const now = Date.now();
+  const added: ZeroOnePushResult["added"] = [];
+  for (const t of dispatch.tasks) {
+    if (byTask.has(t.id)) continue;
+    const depIds = t.dependencies.map((dep) => {
+      const bid = byTask.get(dep);
+      if (!bid) throw new FlowError(`cannot push ${id} ${t.id}: dependency ${dep} is not on the board yet (push in DAG order)`, 1);
+      return bid;
+    });
+    seq += 1;
+    const boardId = `t${seq}`;
+    byTask.set(t.id, boardId);
+    added.push({ taskId: t.id, boardId, assignee: t.assignee, dependsOn: depIds });
+    if (apply) {
+      board.push({
+        id: boardId,
+        subject: t.subject,
+        description: t.description,
+        status: "pending",
+        assignee: t.assignee,
+        dependencies: depIds,
+        attempt: 0,
+        createdAt: now,
+        updatedAt: now,
+        kind: "work",
+      });
+    }
+  }
+  let backup: string | undefined;
+  if (apply && added.length > 0) {
+    raw.tasks = board;
+    raw.taskSeq = seq;
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    backup = `${teamFile}.bak-reqflow-${stamp}`;
+    copyFileSync(teamFile, backup);
+    const tmp = `${teamFile}.tmp-${process.pid}`;
+    writeFileSync(tmp, JSON.stringify(raw, null, 2) + "\n", "utf8");
+    renameSync(tmp, teamFile);
+    appendEvent(dir, id, "zero_one_pushed", "agent:reqflow", { added: added.length, taskSeq: seq });
+  }
+  return { teamFile, dryRun: !apply, added, existing, taskSeq: seq, ...(backup ? { backup } : {}) };
 }
