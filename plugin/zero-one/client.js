@@ -1074,7 +1074,7 @@ function markRosterStale(snapshot, reason = '') {
         try{ctx.effect(()=>ctx.locale.register('zero-one-company',{zh,en}));}catch(_e){}
         const t=(k)=>((en[k]!==undefined?en[k]:zh[k])??k);
         ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:PANEL,id:PANEL,locale:'zero-one-company'},()=>h(App,{t})));
-        ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:PANEL,order:72,label:'公司成长图谱'},()=>h('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor',strokeWidth:1.4,'aria-hidden':true},h('path',{d:'M12 4 5 9l2 9 10 1 3-10-8-5ZM5 9l12 10M7 18l13-9M12 4l-5 14'}),[ [12,4],[5,9],[7,18],[17,19],[20,9] ].map(([cx,cy],i)=>h('circle',{key:i,cx,cy,r:1.8,fill:'currentColor'})))));
+        ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:PANEL,order:12,label:'公司成长图谱'},()=>h('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor',strokeWidth:1.4,'aria-hidden':true},h('path',{d:'M12 4 5 9l2 9 10 1 3-10-8-5ZM5 9l12 10M7 18l13-9M12 4l-5 14'}),[ [12,4],[5,9],[7,18],[17,19],[20,9] ].map(([cx,cy],i)=>h('circle',{key:i,cx,cy,r:1.8,fill:'currentColor'})))));
       }
     };
   }
