@@ -10,7 +10,7 @@
 ![release](https://img.shields.io/github/v/release/ingk888766-cloud/agent-teams-requirement-flow)
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 
-`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 21 tests passing
+`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 23 tests passing
 
 ## Why
 
@@ -93,22 +93,33 @@ Material workspace (one requirement = one tree):
 
 No code from `dsh-agent-teams` is vendored; only its public `TeamTask` field names are used for interoperability.
 
+## Use from DeepSeek Harness (optional DSH plugin)
+
+`plugin/` wraps the pipeline as one DSH tool, `requirement_flow` (actions: `bind / clarify / answer / spec-draft /
+spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / export-team /
+reconcile-team`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle.patch` points at
+`plugin/cordis.patch.yml`.
+
+- Install it into a profile (e.g. `dsh plugin --profile web add link:<this repo>`), restart `dsh web`, and a captain
+  session can call `requirement_flow` — same order and gates as the CLI.
+- Status: covered by `test/plugin.test.ts` (mock ctx); loading in a real DSH profile is not verified on this machine
+  yet (needs host Node ≥ 22.18 to import `src/*.ts` directly).
+
 ## Verify
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 21
-ℹ pass 21
+ℹ tests 23
+ℹ pass 23
 ℹ fail 0
 ```
 
 `examples/demo` audit: `ok: true` (7/7 checks).
 
-## Roadmap (v0.2)
+## Roadmap
 
-- DSH tool wrapper (`requirement_*`) so a captain can call the pipeline from a session.
+- Verify the DSH plugin in a real profile; multi-requirement board; YAML task blocks (optional parser).
 - VCS / CI hooks for code-line, bug and human-intervention metrics.
-- Multi-requirement board; YAML task blocks (optional parser).
 
 ## License
 

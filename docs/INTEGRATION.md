@@ -108,7 +108,29 @@ reqflow metrics REQ-001
 reqflow audit REQ-001
 ```
 
-## 4. 常见问题
+## 4. 在 DSH 会话里用 `requirement_flow` 工具（可选）
+
+装好插件（见 README「在 DeepSeek Harness 里用」）后，队长在会话里调的是同一个流水线（同一份 `src/`）：
+
+```text
+requirement_flow action=bind          file=<prd.md> title="..." id="REQ-001"
+requirement_flow action=clarify       id="REQ-001"
+requirement_flow action=answer        id="REQ-001" question="Q1" text="..."
+requirement_flow action=spec-draft    id="REQ-001"
+# ↓ 人看 SPEC（唯一人工审批点，by 不能是 agent:*）
+requirement_flow action=spec-approve  id="REQ-001" by="<human name>"
+requirement_flow action=plan          id="REQ-001"
+requirement_flow action=export-team   id="REQ-001"
+# 队长按导出建 agent_teams_create_task；成员完成后：
+requirement_flow action=reconcile-team id="REQ-001" teamFile="<ws>/.agent-teams/<teamId>/team.json" apply=true
+requirement_flow action=metrics       id="REQ-001"
+requirement_flow action=audit         id="REQ-001"
+```
+
+- `start` 在依赖未 DONE 时返回 `{ ok:false, text:"gate denied: T2 is blocked by T1" }`（与 CLI 的 exit 2 同源）。
+- 工具每次调用都会按会话 id 记 `agent:<后8位>` 到 `events.jsonl`，所以审计里仍然能重放门禁顺序。
+
+## 5. 常见问题
 
 - **AgentTeams 的任务 id 不是 T1/T2 怎么办？**
   `reconcile` 按 `id` 精确匹配（`T1`…）。建任务时请沿用导出里的 `id`；如果你用了别的 id，回填时会出现在 `unresolved`。

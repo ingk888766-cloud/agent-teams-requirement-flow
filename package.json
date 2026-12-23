@@ -1,6 +1,6 @@
 {
   "name": "agent-teams-requirement-flow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SPEC-gated, DAG-ordered requirement delivery for multi-agent teams. Turns a PRD into an approved SPEC, a gate DAG, task files, evidence and metrics — with human approval as the only manual gate — and exports/imports DeepSeek Harness AgentTeams team tasks.",
   "type": "module",
   "license": "MIT",
@@ -21,11 +21,18 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./cli": "./src/cli.ts"
+    "./cli": "./src/cli.ts",
+    "./plugin": "./plugin/index.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./plugin/cordis.patch.yml"
+    }
   },
   "files": [
     "src",
     "bin",
+    "plugin",
     "docs",
     "examples",
     "README.md",

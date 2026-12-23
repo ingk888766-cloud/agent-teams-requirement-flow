@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 21 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 23 tests passing
 
 ---
 
@@ -190,8 +190,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 21
-ℹ pass 21
+ℹ tests 23
+ℹ pass 23
 ℹ fail 0
 ```
 
@@ -200,15 +200,29 @@ $ node --test "test/*.test.ts"
 - `test/audit.test.ts` — 健康 workspace 审计通过；篡改 SPEC / 删除证据后审计失败
 - `test/team-adapter.test.ts` — 导出字段、`reconcile`（不带 `--apply` / 带 `--apply` / 乱序拒绝 / 不重复完成）
 - `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度
+- `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计
 
 `examples/demo` 的审计结果：`ok: true`（7/7 项检查通过）。
 
 ---
 
+## 在 DeepSeek Harness 里用（可选 DSH 插件）
+
+`plugin/` 目录把流水线包装成一个 DSH 工具 `requirement_flow`（action 驱动：`bind / clarify / answer / spec-draft /
+spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / export-team /
+reconcile-team`）。它只是一层薄适配，逻辑全在 `src/`；`package.json` 的 `dsh.bundle.patch` 指向
+`plugin/cordis.patch.yml`（`insert` 一个 id 为 `requirement-flow` 的插件，可选 `workspace` 配置给出默认物料仓）。
+
+- 安装：把本包作为 DSH 插件装进所用 profile（例如 `dsh plugin --profile web add link:<本仓库路径>`），重启 `dsh web` 后，
+  会话里会出现 `requirement_flow` 工具；队长的使用顺序与人用 CLI 完全一致。
+- 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**在真实 DSH profile 里的加载**尚未在本机实测
+  （需要宿主 Node ≥ 22.18 以直接加载 `src/*.ts`），所以标为可选、不影响 CLI 使用。
+
 ## 项目结构
 
 ```
 bin/reqflow.js             CLI 入口（薄封装，跑 src/cli.ts）
+plugin/                    DSH 插件：cordis.patch.yml + requirement_flow 工具注册
 src/
   cli.ts                   命令路由 + 参数解析 + 输出 JSON
   workflow.ts              状态机：bind / clarify / answer / spec / plan / start / complete / block / fail
@@ -231,7 +245,7 @@ scripts/                   pipeline 图生成 + 渲染脚本
 
 - SPEC 的任务块是 ```` ```json ```` 代码块（零依赖选择；YAML 需要额外的 parser）。
 - 度量目前是任务粒度（完成度、证据数、人工/Agent 动作、门禁拒绝、lead/cycle time）；代码行数、Bug、人工介入的自动采集需要接 VCS / CI。
-- 没有 DSH 插件封装：v0.2 计划把 `reqflow` 命令包成 DSH 工具（`requirement_*`），让队长在会话里直接调用。
+- DSH 插件封装已提供（`plugin/`，`requirement_flow` 工具），但真实 DSH profile 里的安装加载未在本机实测（只有 mock ctx 单测）。
 - 没有多需求看板：当前一个需求一个目录，`reqflow status` 列出全部。
 
 ## License

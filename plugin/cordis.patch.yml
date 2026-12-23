@@ -1,0 +1,8 @@
+# DSH bundle patch for agent-teams-requirement-flow.
+# Inserts the requirement_flow tool plugin into the profile. Optional: set
+# `workspace` to the materials repo you want the tool to default to.
+- insert:
+    - id: requirement-flow
+      name: 'agent-teams-requirement-flow/plugin'
+      config:
+        workspace: ''

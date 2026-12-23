@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 — 2026-12-23
+
+### Added
+
+- **Optional DSH plugin** (`plugin/`): registers the `requirement_flow` tool (action-driven:
+  `bind / clarify / answer / spec-draft / spec-approve / spec-revise / plan / start / complete / block / fail /
+  status / metrics / audit / export-team / reconcile-team`) as a thin adapter over `src/`. Ships a
+  `dsh.bundle.patch` (`plugin/cordis.patch.yml`). Covered by `test/plugin.test.ts` with a mock ctx;
+  loading in a real DSH profile is not verified on this machine yet.
+- README badges (CI, release, license) and package metadata (`repository`, `homepage`, `bugs`, `author`).
+- `.github/workflows/test.yml` runs the suite, the demo and the audit on Node 22.18 and 24.
+
+### Tests
+
+- 23 `node:test` cases (was 21).
+
 ## 0.1.0 — 2026-12-23
 
 First public version.

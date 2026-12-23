@@ -89,5 +89,21 @@ metrics/<ID>.json
 
 ## 8. 测试
 
-`node --test test/*.test.ts`：21 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
-证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端。
+`node --test test/*.test.ts`：23 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
+证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）。
+
+## 9. DSH 插件封装（可选）
+
+```
+plugin/index.js          export const name = "requirement-flow"; export const inject = ["tools"];
+                         export function apply(ctx) { ctx.tools.register(mkTool({ name: "requirement_flow", ... })) }
+plugin/cordis.patch.yml  - insert: { id: requirement-flow, name: 'agent-teams-requirement-flow/plugin', config: { workspace: '' } }
+package.json             "dsh": { "bundle": { "patch": "./plugin/cordis.patch.yml" } }
+```
+
+- 一个 action 驱动的工具 `requirement_flow`，参数 `workspace` 缺省取插件配置 / 当前 cwd；`actor` 缺省取执行会话
+  id 的后 8 位（`agent:<8位>`），所以每次调用都进 `events.jsonl`。
+- 工具只做「参数 → workflow 函数 → 文本」的翻译，不含业务逻辑；门禁、审批、证据规则与 CLI 完全同源（同一份 `src/`）。
+- 错误处理：workflow 抛出的 `FlowError`（例如 `gate denied: T2 is blocked by T1`）被包装成 `{ ok:false, text }`，
+  会话里的 agent 看得到被拒原因。
+- 安装是否成功取决于宿主：需要宿主 Node ≥ 22.18（直接 import `src/*.ts`）。本机仅用 mock ctx 验证了注册与行为。
