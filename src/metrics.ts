@@ -4,6 +4,7 @@
  */
 import { readEvents, statusCounts, writeText, nowIso } from "./store.ts";
 import { gitStats } from "./vcs.ts";
+import { junitFromFile } from "./junit.ts";
 import type { MetricsReport, PipelineEvent, ReqState } from "./types.ts";
 
 export function computeMetrics(state: ReqState, events: PipelineEvent[]): MetricsReport {
@@ -48,10 +49,11 @@ export function computeMetrics(state: ReqState, events: PipelineEvent[]): Metric
 export function generateMetrics(
   dir: string,
   state: ReqState,
-  opts: { git?: boolean; since?: string } = {},
+  opts: { git?: boolean; since?: string; junit?: string } = {},
 ): MetricsReport {
   const report = computeMetrics(state, readEvents(dir, state.requirementId));
   if (opts.git) report.vcs = gitStats(dir, opts.since ?? state.createdAt);
+  if (opts.junit) report.tests = junitFromFile(opts.junit);
   writeText(dir, `metrics/${state.requirementId}.json`, JSON.stringify(report, null, 2) + "\n");
   return report;
 }

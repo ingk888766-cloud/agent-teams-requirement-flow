@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 — 2026-12-23
+
+### Added
+
+- **JUnit test summary in metrics**: `reqflow metrics <ID> --junit <file.xml>` parses `<testsuite>` attributes
+  (suites, tests, failures, errors, skipped) into a `tests` block of `metrics/<ID>.json`. Zero-dependency parser (`src/junit.ts`).
+  `generateMetrics(..., { junit })` and the plugin's `requirement_flow {action:"metrics", junit:"..."}` expose the same.
+- `docs/RELATED.md`: related work and positioning.
+
+### Tests
+
+- 33 `node:test` cases (was 31): parseJunit sums testsuite attributes; `generateMetrics --junit` attaches `tests` only when requested.
+
 ## 0.6.0 — 2026-12-23
 
 ### Added

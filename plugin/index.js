@@ -103,6 +103,7 @@ export function apply(ctx, config = {}) {
       reason: { type: "string", description: "block / fail：原因" },
       apply: { type: "boolean", description: "reconcile-team：true 才落状态" },
       git: { type: "boolean", description: "metrics：附加 git log 统计（workspace 需是 git 仓库）" },
+      junit: { type: "string", description: "metrics：JUnit XML 路径，附加测试统计（tests/failures/errors/skipped）" },
       teamFile: { type: "string", description: "reconcile-team：agent-teams 的 team.json 路径" },
       actor: { type: "string", description: "可选：事件里记的 actor" },
     },
@@ -177,7 +178,7 @@ export function apply(ctx, config = {}) {
           }).join("\n");
         }
         case "metrics": {
-          return oneLine(generateMetrics(ws, loadState(ws, id), { git: args.git === true }));
+          return oneLine(generateMetrics(ws, loadState(ws, id), { git: args.git === true, junit: args.junit ? String(args.junit) : undefined }));
         }
         case "report": {
           return renderReport(ws, id);

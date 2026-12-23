@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 31 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 33 tests passing
 
 ---
 
@@ -48,7 +48,7 @@
 | 3 | **SPEC 是人工审批点** | `spec approve <ID> --by <human>`；`agent:*` 身份被拒绝；审批记 `sha256`，改一个字节审批失效 |
 | 4 | **门禁优先于执行** | `start` 检查 `dependsOn` 全部 `DONE`；越序 `exit 2` 并写 `gate_denied` 事件；没有 `--force` |
 | 5 | **上下文自动沉淀** | 每步产物流落盘；`state.json` + `events.jsonl` + 任务文件三件套 |
-| 6 | **全过程度量** | `metrics/<ID>.json`：完成度、任务分布、证据数、人工/Agent 动作数、门禁拒绝次数、lead/cycle time；`--git` 附代码行统计（commits/insertions/deletions）|
+| 6 | **全过程度量** | `metrics/<ID>.json`：完成度、任务分布、证据数、人工/Agent 动作数、门禁拒绝次数、lead/cycle time；`--git` 附代码行统计（commits/insertions/deletions），`--junit` 附测试统计 |
 | 7 | **AI 执行剩余流程** | 执行者只需读 Task 文件；或 `export-team` 交给 AgentTeams 的 `agent_teams_create_task` |
 | 8 | **人不能回退门禁状态** | 没有 `reopen` / `undo`；`DONE` 不可回退；改口只能 `spec revise`（`gen+1`）后重新审批 |
 
@@ -99,6 +99,7 @@ reqflow complete REQ-001 --task T1 --summary "接口与数据模型已定稿" --
 reqflow status REQ-001              # 阶段 / 就绪任务 / 阻塞原因
 reqflow metrics REQ-001             # metrics/REQ-001.json
 reqflow metrics REQ-001 --git       # 附加 git log 统计（commits / insertions / deletions / filesChanged）
+reqflow metrics REQ-001 --junit junit.xml   # 附加测试统计（suites / tests / failures / errors / skipped）
 reqflow audit REQ-001               # 10 项检查逐条核对；失败 exit 1
 reqflow report REQ-001              # 只读 Markdown 需求报告（stdout；--out 写文件）
 
@@ -126,7 +127,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 | **人工审批** | `spec approve --by <human>` | 记 `approvedHash`；`agent:*` 被拒；改口走 `spec revise` |
 | 拆分 + 门禁 | `plan` | `gates/<ID>.gate.json`（DAG 校验：唯一 / 依赖 / 无环）+ `tasks/<ID>/T*.md` |
 | 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
-| 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计）+ 10 项检查逐条核对（事件重放） |
+| 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计，`--junit` 附测试统计）+ 10 项检查逐条核对（事件重放） |
 | 报告 | `report` | 只读 Markdown（阶段/任务/证据/度量/审计；`--out` 写文件） |
 | 团队适配 | `export-team` / `reconcile-team` | `agent-teams-export.json`；读 `team.json` 回填（`--apply`，仍走门禁） |
 
@@ -200,8 +201,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 31
-ℹ pass 31
+ℹ tests 33
+ℹ pass 33
 ℹ fail 0
 ```
 
@@ -214,6 +215,7 @@ $ node --test "test/*.test.ts"
 - `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放
 - `test/vcs.test.ts` — gitStats（commits / insertions / deletions / filesChanged / `--since`）；`generateMetrics --git` 才注入 `vcs` 字段
 - `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`
+- `test/junit.test.ts` — parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 才注入 `tests` 字段
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 

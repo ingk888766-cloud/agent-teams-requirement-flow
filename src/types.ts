@@ -132,6 +132,15 @@ export interface VcsStats {
   generatedAt: string;
 }
 
+export interface TestSummary {
+  source: string;
+  suites: number;
+  tests: number;
+  failures: number;
+  errors: number;
+  skipped: number;
+}
+
 export interface MetricsReport {
   requirementId: string;
   title: string;
@@ -146,5 +155,7 @@ export interface MetricsReport {
   cycleTimeMs: number | null;
   /** Present only when `metrics --git` was requested. */
   vcs?: VcsStats;
+  /** Present only when `metrics --junit <file>` was requested. */
+  tests?: TestSummary;
   generatedAt: string;
 }
