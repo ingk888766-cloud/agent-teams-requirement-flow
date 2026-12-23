@@ -221,7 +221,12 @@ export async function apply(ctx, config = {}) {
   const registrations = [];
   registrations.push(ctx.connection.fetch.register({ path: `${API}/snapshot`, methods: ['GET'], requestBody: 'buffered', fetch: async () => {
     // snapshot is the direct response, matching UI's fetch contract.
-    try { return json(await service.snapshot()); } catch (error) { return json({ ok: false, error: { code: error.code ?? 'UNAVAILABLE', message: 'Company projection unavailable' } }, 503); }
+    try {
+      const snapshot = await service.snapshot();
+      // 结合需求流水线：把 reqflow workspace 的需求摘要一起放进快照（面板「需求流水线」条用）
+      try { snapshot.requirements = await requirementSummary(config); } catch (e) { snapshot.requirements = null; snapshot.requirementError = e && e.message ? e.message : String(e); }
+      return json(snapshot);
+    } catch (error) { return json({ ok: false, error: { code: error.code ?? 'UNAVAILABLE', message: 'Company projection unavailable' } }, 503); }
   } }));
   registrations.push(ctx.connection.fetch.register({ path: `${API}/action`, methods: ['POST'], requestBody: 'streaming', fetch: request => safe(async () => service.act(await body(request), null, { browser: true })) }));
   // Approval is browser-owner-only and intentionally absent from model tool actions.
@@ -443,4 +448,27 @@ export async function apply(ctx, config = {}) {
   });
   ctx.effect(() => () => Promise.all(registrations.map(dispose => dispose())));
   // All registrations are owned by this plugin context.
+}
+
+// 结合需求流水线（reqflow）：只读 summary，供 snapshot 与面板展示；不写 reqflow 数据。
+async function requirementSummary(config) {
+  const dir = config && config.reqflowWorkspace;
+  if (!dir) return null;
+  try {
+    const { listRequirementIds, loadState } = await import('../src/store.ts');
+    const { ownerDisplay } = await import('../src/zero-one.ts');
+    const out = [];
+    for (const id of listRequirementIds(dir).slice(-30)) {
+      let st;
+      try { st = loadState(dir, id); } catch { continue; }
+      const tasks = (st.taskOrder || []).map((tid) => {
+        const t = st.tasks[tid];
+        return { id: tid, title: t.title, status: t.status, assignee: t.assignee || null, assigneeName: t.assignee ? ownerDisplay(t.assignee) : null };
+      });
+      out.push({ requirementId: st.requirementId, title: st.title, phase: st.phase, gen: st.gen, tasks });
+    }
+    return out.reverse();
+  } catch {
+    return null;
+  }
 }

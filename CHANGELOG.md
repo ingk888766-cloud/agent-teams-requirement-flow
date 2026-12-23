@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 — 2026-12-23
+
+### Changed
+
+- Company plugin snapshot now carries the requirement pipeline summary (`snapshot.requirements`): requirementId, title, phase, gen and per-task status/assignee/assigneeName, read from `zeroOne.reqflowWorkspace`.
+- Growth Neurons panel: new 「需求流水线」 ribbon under the header (chips link to `/requirement-flow/`).
+- `plugin/index.js`: `zeroOne` config can also come from env `ZERO_ONE_CONFIG` (JSON).
+
 ## 0.23.0 — 2026-12-23
 
 ### Changed — 公司插件与需求流水线合成一个包
