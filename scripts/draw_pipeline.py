@@ -60,7 +60,7 @@ XS = [48, 344, 640, 936, 1232]
 g = [rect(0, 0, 1600, 900, BG, r=0)]
 g.append(text(48, 40, "agent-teams-requirement-flow / pipeline", 15, TEAL, 700))
 g.append(text(48, 86, "一条需求的主线：SPEC 审批 → 门禁 DAG → Task → 证据 → 度量", 34, INK, 700))
-g.append(text(48, 118, "零依赖 TypeScript CLI + 库 · 与 Zero One 公司团队（owner 岗位 / 任务板）互通（zero-one-export / zero-one-reconcile）· 人类只做两件事：回答澄清、审批 SPEC", 13.6, MUTED, 400))
+g.append(text(48, 118, "零依赖 TypeScript CLI + 库 · 与 Zero One 公司团队（owner 岗位 / 任务板）互通（zero-one-export / zero-one-push / zero-one-reconcile）· 人类只做两件事：回答澄清、审批 SPEC", 13.6, MUTED, 400))
 g.append(text(1552, 40, "pipeline.svg · v0.1.0", 12, MUTED, 400, "end"))
 g.append('<path d="M48 136H1552" stroke="#CFC8B8" stroke-width="1.6"/>')
 
@@ -122,7 +122,7 @@ for i, (t, ls) in enumerate(gates):
 # Zero One adapter band
 g.append(rect(48, 654, 1504, 78, "#E9F1F7", "#C6D8E8", 10, 1.3))
 g.append(text(64, 680, "Zero One 适配", 13.8, BLUE, 700))
-g.append(text(64, 702, "zero-one-export：任务标题 → owner 岗位（衡策·架构 / 构实·实现 / 衡验·验收 / 明鉴·质量 / 知序·文档 …）→ 写 context/<ID>/zero-one-dispatch.json", 11.2, INK, 400))
+g.append(text(64, 702, "zero-one-export / push：任务标题 → owner 岗位（衡策·架构 / 构实·实现 / 衡验·验收 / 明鉴·质量 / 知序·文档 …）→ dispatch.json；按 DAG 入板 team.json（t<N> / ownerId / deps / ref，--apply 备份+原子写）", 11.2, INK, 400))
 g.append(text(64, 721, "zero-one-reconcile：读任务板 tasks[]（按 T-id 或 [reqflow:ID:T] 标记匹配）→ completed 且依赖全 DONE 才回填（--apply）→ output 落成证据 runs/<ID>/<T>/zero-one-output.md", 11.2, INK, 400))
 
 # Invariants band
