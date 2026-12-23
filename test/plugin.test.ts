@@ -71,3 +71,32 @@ test("plugin enforces gate order and evidence, then completes and audits", async
   assert.equal(exp.ok, true, exp.text);
   assert.match(exp.text, /T1 \[completed\]/);
 });
+
+test("plugin registers the /requirement-flow/ dashboard route when webServer exists", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "reqflow-plugin-web-"));
+  initWorkspace(dir, "plugin-web");
+  const tools: Tool[] = [];
+  let resource: ((req: { url?: string }) => Promise<Response>) | null = null;
+  const ctx = {
+    tools: { register: (t: Tool) => tools.push(t) },
+    inject: (_deps: string[], cb: (inner: unknown) => void) => {
+      const webServer = {
+        register: (route: { resource: (req: { url?: string }) => Promise<Response> }) => {
+          resource = route.resource;
+          return () => {};
+        },
+      };
+      cb({ webServer, effect: () => {} });
+    },
+  };
+  apply(ctx, { workspace: dir });
+  assert.ok(resource, "web route registered");
+  const state = await resource!({ url: "http://x/requirement-flow/api/state" });
+  assert.equal(state.status, 200);
+  const data = (await state.json()) as { workspace: string; requirements: unknown[] };
+  assert.equal(data.workspace, dir);
+  assert.equal(Array.isArray(data.requirements), true);
+  const html = await resource!({ url: "http://x/requirement-flow/" });
+  assert.equal(html.status, 200);
+  assert.match(await html.text(), /reqflow/);
+});

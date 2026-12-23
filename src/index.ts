@@ -11,3 +11,4 @@ export * from "./report.ts";
 export * from "./board.ts";
 export * from "./team-adapter.ts";
 export { runDemo } from "./demo.ts";
+export * from "./server.ts";

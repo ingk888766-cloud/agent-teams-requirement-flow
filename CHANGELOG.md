@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0 — 2026-12-23
+
+### Added
+
+- **Web dashboard** — `reqflow serve [--port 4180] [--workspace <dir>]` (zero-dependency node:http server + one HTML page `web/index.html`):
+  requirement list, task table, 10-item audit, metrics and recent events, refreshed every 3 s (read-only).
+- DSH plugin: when the host exposes `webServer`, registers the same page at `/requirement-flow/` (`dashboardRoute`).
+
+### Tests
+
+- 68 `node:test` cases (was 64): dashboardState summary, dashboardRoute (HTML / 302 / JSON / 404), HTTP server, plugin webServer registration.
+- Documentation: README (dashboard section + screenshot `docs/assets/dashboard.png`), README.en, WALKTHROUGH §8, EVALUATION row.
+
 ## 0.18.0 — 2026-12-23
 
 ### Tests

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>reqflow · 需求流水线运行台</title>
+<style>
+  :root {
+    --bg: #F3EFE6; --card: #FFFDF8; --line: #CFC8B8; --ink: #15262A; --muted: #6A7A7A;
+    --teal: #0F6B66; --warm: #B4532A; --ok: #1F7A3A; --bad: #B42318; --amber: #B7791F;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(#DCD4C2 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font: 14px/1.55 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    padding: 22px 26px 40px;
+  }
+  header.top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: .3px; }
+  .ws { color: var(--muted); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  .stamp { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 13px; letter-spacing: .6px; color: var(--teal); margin: 0 0 10px; text-transform: uppercase; }
+  .req { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  .req:hover { border-color: #A9B8B6; }
+  .req.on { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15,107,102,.14); }
+  .req .id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .req .t { font-weight: 600; margin: 2px 0 6px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 1px 8px; border-radius: 999px; border: 1px solid transparent; }
+  .phase-DONE { background: #E4F3E9; color: var(--ok); border-color: #B9DFC6; }
+  .phase-RUNNING, .phase-SPEC_READY, .phase-CLARIFYING { background: #FBF0DA; color: var(--amber); border-color: #EBD3A0; }
+  .phase-DRAFT, .phase-SPEC_APPROVED, .phase-TASKS_READY { background: #E8F0F0; color: var(--teal); border-color: #BCD5D3; }
+  .phase-BLOCKED, .phase-FAILED { background: #FBE9E7; color: var(--bad); border-color: #F0C1BA; }
+  .bar { flex: 1; height: 6px; border-radius: 3px; background: #ECE6D8; overflow: hidden; min-width: 60px; }
+  .bar > i { display: block; height: 100%; background: var(--teal); }
+  .small { font-size: 12px; color: var(--muted); }
+  .meta { display: flex; gap: 18px; flex-wrap: wrap; margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .4px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid #EEE8DB; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .st { font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 4px; }
+  .st-TODO { background: #EFEADC; color: #5D6A6A; }
+  .st-RUNNING { background: #FBF0DA; color: var(--amber); }
+  .st-DONE { background: #E4F3E9; color: var(--ok); }
+  .st-BLOCKED, .st-FAILED { background: #FBE9E7; color: var(--bad); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+  ul.audit { list-style: none; margin: 0; padding: 0; }
+  ul.audit li { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #EAE3D4; font-size: 12.5px; }
+  ul.audit li:last-child { border-bottom: none; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .fail { color: var(--bad); font-weight: 700; }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; }
+  .kv div { background: #FAF6EC; border: 1px solid #EAE3D4; border-radius: 8px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 17px; }
+  .kv span { font-size: 11px; color: var(--muted); }
+  ol.events { list-style: none; margin: 0; padding: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  ol.events li { padding: 4px 0; border-bottom: 1px dashed #EAE3D4; color: #3A4A49; }
+  ol.events li:last-child { border-bottom: none; }
+  .empty { color: var(--muted); padding: 18px 4px; font-size: 13px; }
+  .err { color: var(--bad); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>reqflow · 需求流水线运行台</h1>
+  <span class="ws" id="ws"></span>
+  <span class="stamp" id="stamp">加载中…</span>
+</header>
+<div class="layout">
+  <div class="card" id="listCard">
+    <h2>需求</h2>
+    <div id="list"><div class="empty">加载中…</div></div>
+  </div>
+  <div id="detail"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let state = null;
+let selected = null;
+
+function phasePill(phase) { return '<span class="pill phase-' + esc(phase) + '">' + esc(phase) + '</span>'; }
+function statusPill(st) { return '<span class="st st-' + esc(st) + '">' + esc(st) + '</span>'; }
+
+function renderList() {
+  const box = $("list");
+  if (!state || !state.requirements.length) { box.innerHTML = '<div class="empty">这个工作区还没有需求（先跑 reqflow prd …）</div>'; return; }
+  box.innerHTML = state.requirements.map((r) => {
+    const done = r.tasks.filter((t) => t.status === "DONE").length;
+    const total = r.tasks.length;
+    const pct = total ? Math.round(done * 100 / total) : 0;
+    return '<div class="req' + (selected === r.id ? " on" : "") + '" data-id="' + esc(r.id) + '">' +
+      '<div class="row"><span class="id">' + esc(r.id) + '</span>' + phasePill(r.phase) + '</div>' +
+      '<div class="t">' + esc(r.title) + '</div>' +
+      '<div class="row"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="small">' + done + '/' + total + '</span></div>' +
+      (r.ready.length ? '<div class="small">就绪：' + esc(r.ready.join(", ")) + '</div>' : '') +
+      '</div>';
+  }).join("");
+  box.querySelectorAll(".req").forEach((el) => el.addEventListener("click", () => { selected = el.dataset.id; render(); }));
+}
+
+function renderDetail() {
+  const box = $("detail");
+  const r = state && state.requirements.find((x) => x.id === selected);
+  if (!r) { box.innerHTML = ''; return; }
+  const tasks = r.tasks.length ? '<table><thead><tr><th>任务</th><th>标题</th><th>状态</th><th>依赖</th><th>尝试</th><th>证据</th></tr></thead><tbody>' +
+    r.tasks.map((t) => '<tr><td><code>' + esc(t.id) + '</code></td><td>' + esc(t.title) + '</td><td>' + statusPill(t.status) + '</td><td>' +
+      esc(t.dependsOn.join(", ") || "—") + '</td><td>' + t.attempts + '</td><td>' + t.evidence + '</td></tr>').join("") + '</tbody></table>'
+    : '<div class="empty">还没拆任务（先 approve SPEC → reqflow plan）</div>';
+  const audit = '<ul class="audit">' + r.audit.checks.map((c) => '<li><span class="' + (c.ok ? "ok" : "fail") + '">' + (c.ok ? "✓" : "✗") + '</span><span><b>' + esc(c.name) +
+    '</b> <span class="small">' + esc(c.detail) + '</span></span></li>').join("") + '</ul>';
+  box.innerHTML =
+    '<div class="card">' +
+      '<div class="row" style="justify-content:space-between"><div class="row"><h2 style="margin:0">' + esc(r.id) + ' · ' + esc(r.title) + '</h2>' + phasePill(r.phase) + '</div>' +
+      '<span class="small">代次 ' + r.gen + ' ｜ 审批 ' + esc(r.approvedBy || "未审批") + (r.approvedAt ? ' @ ' + esc(r.approvedAt.slice(0, 19).replace("T", " ")) : "") + '</span></div>' +
+      '<div class="meta">' + (r.ready.length ? '<span>就绪任务 <b>' + esc(r.ready.join(", ")) + '</b></span>' : '') + '</div>' +
+      '<h2 style="margin-top:6px">任务</h2>' + tasks +
+    '</div>' +
+    '<div class="cols" style="margin-top:16px">' +
+      '<div class="card"><h2>审计 <span class="small">（' + (r.audit.ok ? "全部通过" : "有失败") + '）</span></h2>' + audit + '</div>' +
+      '<div class="card"><h2>度量</h2><div class="kv">' +
+        '<div><b>' + Math.round(r.metrics.completion * 100) + '%</b><span>完成度</span></div>' +
+        '<div><b>' + r.metrics.evidenceCount + '</b><span>证据</span></div>' +
+        '<div><b>' + r.metrics.humanInterventions + '</b><span>人工动作</span></div>' +
+        '<div><b>' + r.metrics.agentActions + '</b><span>Agent 动作</span></div>' +
+        '<div><b>' + r.metrics.gateDenials + '</b><span>门禁拒绝</span></div>' +
+        '<div><b>' + (r.metrics.leadTimeMs == null ? "—" : r.metrics.leadTimeMs + " ms") + '</b><span>lead time</span></div>' +
+      '</div></div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:16px"><h2>最近事件</h2><ol class="events">' +
+      (r.events.length ? r.events.slice().reverse().map((e) => '<li>#' + e.seq + ' · ' + esc(e.at.slice(11, 19)) + ' · ' + esc(e.action) + ' · ' + esc(e.actor) + (e.taskId ? ' · ' + esc(e.taskId) : '') + '</li>').join("") : '<li>（无）</li>') +
+    '</ol></div>';
+}
+
+function render() { renderList(); renderDetail(); }
+
+async function load() {
+  try {
+    const res = await fetch("api/state", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    state = await res.json();
+    if (!selected || !state.requirements.some((x) => x.id === selected)) selected = state.requirements.length ? state.requirements[0].id : null;
+    $("ws").textContent = state.workspace || "";
+    $("stamp").textContent = "更新于 " + new Date(state.generatedAt).toLocaleTimeString();
+    render();
+  } catch (e) {
+    $("stamp").textContent = "读取失败：" + e.message;
+  }
+}
+load();
+setInterval(load, 3000);
+</script>
+</body>
+</html>

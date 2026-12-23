@@ -27,6 +27,7 @@ import { generateMetrics } from "../src/metrics.ts";
 import { auditRequirement } from "../src/audit.ts";
 import { renderReport } from "../src/report.ts";
 import { renderBoard } from "../src/board.ts";
+import { dashboardRoute } from "../src/server.ts";
 import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
 
 export const name = "requirement-flow";
@@ -208,4 +209,23 @@ export function apply(ctx, config = {}) {
       }
     },
   }));
+
+  // Web route: the dashboard at /requirement-flow/ (only when the host exposes a webServer).
+  try {
+    ctx.inject(["webServer"], (inner) => {
+      const web = inner && inner.webServer;
+      if (!web || typeof web.register !== "function") return;
+      let dispose;
+      try {
+        dispose = web.register({
+          kind: "prefix",
+          path: "/requirement-flow",
+          resource: async (request) => dashboardRoute(pickWs({}), request),
+        });
+      } catch (e) {
+        console.error("[requirement-flow] web route register failed: " + (e && e.message ? e.message : String(e)));
+      }
+      if (typeof inner.effect === "function") inner.effect(() => () => { try { if (typeof dispose === "function") dispose(); } catch {} });
+    });
+  } catch {}
 }

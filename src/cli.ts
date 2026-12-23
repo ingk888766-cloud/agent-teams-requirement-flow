@@ -35,6 +35,7 @@ import { generateMetrics } from "./metrics.ts";
 import { auditRequirement } from "./audit.ts";
 import { renderReport } from "./report.ts";
 import { renderBoard } from "./board.ts";
+import { createDashboardServer } from "./server.ts";
 import { exportTeamFragment, reconcileTeam } from "./team-adapter.ts";
 import { runDemo } from "./demo.ts";
 import type { Evidence, TaskInput } from "./types.ts";
@@ -111,6 +112,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   audit <ID>                                         verify invariants; exit 1 if any check fails
   report <ID> [--out <file.md>] [--git] [--junit <file>]   read-only markdown summary (state, tasks, evidence, metrics, audit)
   board                                              read-only markdown table of all requirements (phase, done, ready, blocked)
+  serve [--port 4180]                                local read-only web dashboard (http://127.0.0.1:4180/)
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
@@ -305,6 +307,19 @@ export function runCli(argv: string[]): number {
       }
       case "board": {
         process.stdout.write(renderBoard(wd));
+        return 0;
+      }
+      case "serve": {
+        const port = Number(one(flags, "port") ?? 4180);
+        if (!isInitialized(wd)) throw new FlowError(`not a reqflow workspace: ${wd} — run "reqflow init" first`, 1);
+        const server = createDashboardServer(wd);
+        server.on("error", (e: Error) => {
+          process.stderr.write(`reqflow: ${e.message}\n`);
+          process.exitCode = 1;
+        });
+        server.listen(port, "127.0.0.1", () => {
+          process.stdout.write(`reqflow dashboard: http://127.0.0.1:${port}/  (workspace: ${wd})\n`);
+        });
         return 0;
       }
       case "report": {

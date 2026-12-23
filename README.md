@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 64 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 68 tests passing
 
 ---
 
@@ -62,7 +62,7 @@
 # 1. 跑一遍完整演示（PRD → DONE，含证据 / 度量 / 审计 / AgentTeams 导出）
 node bin/reqflow.js demo examples/demo
 
-# 2. 跑测试（21 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、CLI 端到端）
+# 2. 跑测试（68 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、运行台、CLI 端到端）
 node --test "test/*.test.ts"
 
 # 3.（可选）安装成命令
@@ -160,6 +160,22 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ---
 
+
+## 运行界面（`reqflow serve`）
+
+零依赖的自带运行台：
+
+```bash
+node bin/reqflow.js serve --workspace examples/demo --port 4185
+# → http://127.0.0.1:4185/   （只读；每 3 秒自动刷新）
+```
+
+![运行台](docs/assets/dashboard.png)
+
+左边是需求列表（阶段 / 完成度 / 就绪任务）；右边是所选需求的：任务表（状态 / 依赖 / 尝试 / 证据）、10 项审计、度量、最近事件。
+
+同一张页面也由 DSH 插件注册在宿主路由 `/requirement-flow/` 上（插件 `config.workspace` 或 cwd 决定看哪个物料仓）。
+
 ## 与 AgentTeams 结合
 
 适配层的字段对齐依据 AgentTeams 公开的 `TeamTask` 定义（`lib/types/types.d.ts`，MIT）：
@@ -200,8 +216,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 64
-ℹ pass 64
+ℹ tests 68
+ℹ pass 68
 ℹ fail 0
 ```
 
@@ -210,7 +226,8 @@ $ node --test "test/*.test.ts"
 - `test/audit.test.ts` — 健康 workspace 审计通过；篡改 SPEC / 删除证据后审计失败
 - `test/team-adapter.test.ts` — 导出字段、`reconcile`（不带 `--apply` / 带 `--apply` / 乱序拒绝 / 不重复完成）
 - `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度、`--version`、workspace 互斥锁（busy → exit 1）
-- `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计
+- `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计；webServer 存在时注册 `/requirement-flow/` 路由
+- `test/server.test.ts` — 运行台：`dashboardState` 汇总 / `dashboardRoute`（HTML、重定向、JSON、404）/ `createDashboardServer` HTTP
 - `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放；两个并发 CLI start 同一任务 → 恰好一个成功
 - `test/vcs.test.ts` — gitStats（commits / insertions / deletions / filesChanged / `--since`）；`generateMetrics --git` 才注入 `vcs` 字段
 - `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`；`--junit` 加 tests 行
@@ -235,6 +252,7 @@ $ node --test "test/*.test.ts"
 spec-approve / spec-revise / plan / start / complete / block / fail / status / metrics / audit / export-team /
 reconcile-team`）。它只是一层薄适配，逻辑全在 `src/`；`package.json` 的 `dsh.bundle.patch` 指向
 `plugin/cordis.patch.yml`（`insert` 一个 id 为 `requirement-flow` 的插件，可选 `workspace` 配置给出默认物料仓）。
+装上并重启 `dsh web` 后，宿主路由 **`/requirement-flow/`** 会挂上同一个运行台（`dashboardRoute`）。
 
 - 安装：把本包作为 DSH 插件装进所用 profile（例如 `dsh plugin --profile web add link:<本仓库路径>`），重启 `dsh web` 后，
   会话里会出现 `requirement_flow` 工具；队长的使用顺序与人用 CLI 完全一致。

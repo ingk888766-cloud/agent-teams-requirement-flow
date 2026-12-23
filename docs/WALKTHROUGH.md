@@ -144,3 +144,15 @@ $ echo $LASTEXITCODE
 ```
 
 同进程内 workflow 的嵌套调用可重入（`reconcileTeam → startTask → completeTask`），不会自锁。
+
+## 8. 运行界面
+
+```console
+$ node bin/reqflow.js serve --workspace examples/demo --port 4185
+reqflow dashboard: http://127.0.0.1:4185/  (workspace: …/examples/demo)
+$ curl -s http://127.0.0.1:4185/api/state | head -c 120
+{"workspace":"…","generatedAt":"…","requirements":[{"id":"REQ-001","title":"导出需求状态看板","phase":"DONE",…
+```
+
+浏览器打开即见：左侧需求列表、右侧任务表 / 10 项审计 / 度量 / 最近事件（每 3 秒刷新）。截图：`docs/assets/dashboard.png`。
+DSH 插件装上并重启 `dsh web` 后，同一个页面挂在宿主的 `/requirement-flow/`。
