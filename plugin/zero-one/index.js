@@ -7,7 +7,7 @@ import { readBounded, readCompany, resolveActor, contains, fault, hash } from '.
 import { createProjectionHistory } from './lib/history.js';
 import { createCompanyService } from './lib/service.js';
 import { EXPERIENCE_INTAKE_SCHEMA, buildExperienceDraft, classifyExperienceState, experienceNodeRefs, planExperienceIntake, readTeamTask } from './lib/experience.js';
-export const name = 'xiaoshe-company-evolution';
+export const name = 'zero-one-company-evolution';
 export const inject = ['connection', 'tools', 'agents'];
 export const VERSION = '0.1.0';
 const PACKAGE = path.dirname(fileURLToPath(import.meta.url));

@@ -180,7 +180,7 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 ![公司成长图谱面板（含需求流水线）](docs/assets/zero-one-team.png)
 
-图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`plugin/zero-one/`（来自主人的 `zero-one-company-evolution` 插件，随仓库发布）。
+图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`plugin/zero-one/`（`zero-one-company-evolution` 插件本体，随仓库发布）。
 
 - **owner 名册（11 岗位）**：零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验（role、scenes、capabilities、boundaries、routing）
 - **证据支撑的知识**：`lib/vendor/knowledge.json`（知识卡 → 来源 + 引文 + sha256），`lib/source.js` 校验来源
@@ -269,7 +269,7 @@ zero-one-reconcile`）。它只是一层薄适配，逻辑全在 `src/`；`packa
   `dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
   `dsh --profile headless --json` 调用 `requirement_flow {action:"status", workspace:"examples/demo"}`
   返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。
-- 运行台路由：在干净的 `web2` profile（默认 web 模板 + 本插件）实测 `GET /requirement-flow/` → 200（HTML）、`GET /requirement-flow/api/state` → 200（`workspace` = examples/demo，REQ-001 DONE）；截图 `test` 同款。**主人正在用的 web profile 未改动**。
+- 运行台路由：在干净的 `web2` profile（默认 web 模板 + 本插件）实测 `GET /requirement-flow/` → 200（HTML）、`GET /requirement-flow/api/state` → 200（`workspace` = examples/demo，REQ-001 DONE）；截图 `test` 同款。**现役 web profile 未改动**。
 
 ## 项目结构
 
