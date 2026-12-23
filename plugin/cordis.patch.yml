@@ -6,3 +6,11 @@
       name: 'agent-teams-requirement-flow/plugin'
       config:
         workspace: ''
+        # Optional: also mount the Zero One company plugin (owners / knowledge / Growth Neurons host).
+        # zeroOne:
+        #   workspace: '<your workspace>'
+        #   evidenceRoots: ['<evidence root>']
+        #   teamId: '<teamId>'
+        #   dataRoot: '<data root>'
+        #   additionalStateRoots: ['<parent of dataRoot>']
+        #   userApprovalOwner: zero-one

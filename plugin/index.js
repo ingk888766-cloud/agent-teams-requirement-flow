@@ -236,4 +236,19 @@ export function apply(ctx, config = {}) {
       if (typeof inner.effect === "function") inner.effect(() => () => { try { if (typeof dispose === "function") dispose(); } catch {} });
     });
   } catch {}
+
+  // Combined: also mount the Zero One company plugin (owners / knowledge / Growth Neurons host + tool)
+  // when the caller passes config.zeroOne. The company plugin registers zero_one_company and its
+  // /api/plugins/zero-one-company/* routes; its client (zero-one/client.js) ships as this package's ./client.
+  if (config.zeroOne && typeof ctx.inject === "function") {
+    try {
+      ctx.inject(["connection", "agents"], (inner) => {
+        import("../zero-one/index.js")
+          .then(({ apply: applyZeroOne }) => applyZeroOne(inner, config.zeroOne))
+          .catch((e) => console.error("[requirement-flow] zero-one attach failed: " + (e && e.message ? e.message : String(e))));
+      });
+    } catch (e) {
+      console.error("[requirement-flow] zero-one attach failed: " + (e && e.message ? e.message : String(e)));
+    }
+  }
 }
