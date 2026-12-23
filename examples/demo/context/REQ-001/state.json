@@ -1,0 +1,95 @@
+{
+  "requirementId": "REQ-001",
+  "title": "导出需求状态看板",
+  "phase": "DONE",
+  "gen": 1,
+  "createdAt": "2026-12-23T10:31:12.306Z",
+  "updatedAt": "2026-12-23T10:31:12.466Z",
+  "prd": "requirements/REQ-001/prd.md",
+  "qa": "requirements/REQ-001/qa.json",
+  "spec": {
+    "file": "specs/REQ-001.spec.md",
+    "approvedBy": "demo-owner",
+    "approvedAt": "2026-12-23T10:31:12.383Z",
+    "approvedHash": "10572b78202ca4506274cad261aadc022fb16b3ea5659c28644af988e9ca629d",
+    "draftHash": "10572b78202ca4506274cad261aadc022fb16b3ea5659c28644af988e9ca629d"
+  },
+  "gate": {
+    "file": "gates/REQ-001.gate.json"
+  },
+  "tasks": {
+    "T1": {
+      "id": "T1",
+      "title": "确认接口与数据模型",
+      "dependsOn": [],
+      "status": "DONE",
+      "assignee": "agent:member",
+      "attempts": 1,
+      "startedAt": "2026-12-23T10:31:12.414Z",
+      "finishedAt": "2026-12-23T10:31:12.425Z",
+      "evidence": [
+        {
+          "path": "runs/REQ-001/T1/evidence.md",
+          "kind": "log",
+          "at": "2026-12-23T10:31:12.424Z",
+          "by": "agent:member",
+          "note": "T1 完成：按任务文件的验收标准交付，并附上证据文件。"
+        }
+      ],
+      "summary": "T1 完成：按任务文件的验收标准交付，并附上证据文件。",
+      "blockedReason": null
+    },
+    "T2": {
+      "id": "T2",
+      "title": "实现需求",
+      "dependsOn": [
+        "T1"
+      ],
+      "status": "DONE",
+      "assignee": "agent:member",
+      "attempts": 1,
+      "startedAt": "2026-12-23T10:31:12.435Z",
+      "finishedAt": "2026-12-23T10:31:12.445Z",
+      "evidence": [
+        {
+          "path": "runs/REQ-001/T2/evidence.md",
+          "kind": "log",
+          "at": "2026-12-23T10:31:12.445Z",
+          "by": "agent:member",
+          "note": "T2 完成：按任务文件的验收标准交付，并附上证据文件。"
+        }
+      ],
+      "summary": "T2 完成：按任务文件的验收标准交付，并附上证据文件。",
+      "blockedReason": null
+    },
+    "T3": {
+      "id": "T3",
+      "title": "补齐测试与回归",
+      "dependsOn": [
+        "T1",
+        "T2"
+      ],
+      "status": "DONE",
+      "assignee": "agent:member",
+      "attempts": 1,
+      "startedAt": "2026-12-23T10:31:12.455Z",
+      "finishedAt": "2026-12-23T10:31:12.466Z",
+      "evidence": [
+        {
+          "path": "runs/REQ-001/T3/evidence.md",
+          "kind": "log",
+          "at": "2026-12-23T10:31:12.466Z",
+          "by": "agent:member",
+          "note": "T3 完成：按任务文件的验收标准交付，并附上证据文件。"
+        }
+      ],
+      "summary": "T3 完成：按任务文件的验收标准交付，并附上证据文件。",
+      "blockedReason": null
+    }
+  },
+  "taskOrder": [
+    "T1",
+    "T2",
+    "T3"
+  ]
+}

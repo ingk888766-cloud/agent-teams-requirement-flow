@@ -1,0 +1,29 @@
+{
+  "requirementId": "REQ-001",
+  "spec": "specs/REQ-001.spec.md",
+  "nodes": [
+    {
+      "id": "T1",
+      "title": "确认接口与数据模型",
+      "taskFile": "tasks/REQ-001/T1.md",
+      "dependsOn": []
+    },
+    {
+      "id": "T2",
+      "title": "实现需求",
+      "taskFile": "tasks/REQ-001/T2.md",
+      "dependsOn": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "补齐测试与回归",
+      "taskFile": "tasks/REQ-001/T3.md",
+      "dependsOn": [
+        "T1",
+        "T2"
+      ]
+    }
+  ]
+}

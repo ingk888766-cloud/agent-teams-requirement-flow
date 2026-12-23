@@ -1,0 +1,234 @@
+# agent-teams-requirement-flow
+
+**把一条自然语言需求，变成一份可审批的 SPEC、一张不可绕过的门禁 DAG、一组可交给多智能体团队执行的 Task，以及全过程的证据与度量。**
+
+[English](./README.en.md) · [架构](./docs/ARCHITECTURE.md) · [设计来源与边界](./docs/DESIGN-NOTES.md) · [AgentTeams 集成](./docs/INTEGRATION.md)
+
+![pipeline](docs/assets/pipeline.png)
+
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 21 tests passing
+
+---
+
+## 为什么做这个
+
+多智能体团队（例如 [DeepSeek Harness AgentTeams](https://github.com/NanmiCoder/dsh-agent-teams)）解决了 **怎么分工**：
+队长建队、可续聊成员、带依赖的任务板、成员直达消息、自动续领、实时活动面板、质量门禁。
+
+但团队协作仍缺一条 **需求交付主线**：
+
+| 问题 | 谁来回答 |
+| --- | --- |
+| 谁定义「做完」的标准？ | **SPEC** —— 研发（人）唯一需要过目的文件 |
+| 任务顺序由谁保证不可绕过？ | **门禁 DAG** —— 前置任务没 DONE，后面的任务不能开始，没有开关 |
+| 交付物的证据在哪里？ | **证据** —— 完成必须附真实存在的文件，绑定任务 / 时间 / 执行者 |
+| 整个过程怎么度量？ | **度量** —— 只从状态 + 事件流现算，不自报数字 |
+| 人和 AI 的分界在哪里？ | 人只做两件事：**回答澄清问题、审批 SPEC**；其余由 AI 按门禁执行 |
+
+`agent-teams-requirement-flow` 补的就是这条主线。它的不变量来自一份真实的「AI 全自动需求实现流水线」口述整理
+（把其中的【已述】事实与【推断】【建议】分开写进了 [DESIGN-NOTES](./docs/DESIGN-NOTES.md)），
+并为 AgentTeams 的 `TeamTask` 提供了 **导出 / 回填** 适配。
+
+**它不是什么**：不是另一个 Agent 框架，不调用任何模型 API、不内置 LLM。它决定「做什么、按什么顺序做、做完拿什么证明」，
+执行交给已有的 Agent（AgentTeams 队长/成员，或任何能读 Task 文件的执行者）。
+
+---
+
+## 核心不变量（8 条）→ 实现落点
+
+| # | 不变量（来源：口述整理） | 在这个仓库里怎么强制 |
+| --- | --- | --- |
+| 1 | **单一入口** | 只有 CLI / 库能改 `state.json`（原子写）；每个动作追加一行 `context/<ID>/events.jsonl` |
+| 2 | **ID 贯穿** | `REQ-001` 贯穿 `requirements/` `specs/` `gates/` `tasks/` `runs/` `context/` `metrics/` |
+| 3 | **SPEC 是人工审批点** | `spec approve <ID> --by <human>`；`agent:*` 身份被拒绝；审批记 `sha256`，改一个字节审批失效 |
+| 4 | **门禁优先于执行** | `start` 检查 `dependsOn` 全部 `DONE`；越序 `exit 2` 并写 `gate_denied` 事件；没有 `--force` |
+| 5 | **上下文自动沉淀** | 每步产物流落盘；`state.json` + `events.jsonl` + 任务文件三件套 |
+| 6 | **全过程度量** | `metrics/<ID>.json`：完成度、任务分布、证据数、人工/Agent 动作数、门禁拒绝次数、lead/cycle time |
+| 7 | **AI 执行剩余流程** | 执行者只需读 Task 文件；或 `export-team` 交给 AgentTeams 的 `agent_teams_create_task` |
+| 8 | **人不能回退门禁状态** | 没有 `reopen` / `undo`；`DONE` 不可回退；改口只能 `spec revise`（`gen+1`）后重新审批 |
+
+---
+
+## 快速开始
+
+要求 **Node ≥ 22.18**（本仓库使用 Node 原生的 TypeScript 类型剥离，不需要构建步骤），零 `npm install` 依赖。
+
+```bash
+# 1. 跑一遍完整演示（PRD → DONE，含证据 / 度量 / 审计 / AgentTeams 导出）
+node bin/reqflow.js demo examples/demo
+
+# 2. 跑测试（21 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、CLI 端到端）
+node --test "test/*.test.ts"
+
+# 3.（可选）安装成命令
+npm install -g .
+reqflow help
+```
+
+`demo` 会在目标目录生成一整套真实物料：一个需求从 `bind` 到 `DONE` 的全部文件（见 [`examples/demo`](./examples/demo)）。
+
+### 60 秒走一遍（CLI）
+
+```bash
+reqflow init my-ws && cd my-ws
+reqflow prd --file ../prd.md --title "登录接口" --id REQ-001 
+
+reqflow clarify REQ-001
+reqflow answer REQ-001 --question Q1 --text "登录成功返回 200 + token，失败返回 401"
+
+reqflow spec draft REQ-001          # 生成 specs/REQ-001.spec.md（含 ```json 任务块）
+reqflow spec approve REQ-001 --by "alice"   # 唯一人工审批点（agent 身份会被拒）
+reqflow plan REQ-001                # 校验 SPEC hash → 生成 gates/<ID>.gate.json + tasks/<ID>/T*.md
+
+reqflow start REQ-001 --task T2     # ✗ exit 2: GATE DENIED (T2 依赖 T1 未完成)，并记 gate_denied 事件
+reqflow start REQ-001 --task T1 --assignee agent:member
+reqflow complete REQ-001 --task T1 --summary "接口与数据模型已定稿" --evidence runs/REQ-001/T1/api.md
+
+reqflow status REQ-001              # 阶段 / 就绪任务 / 阻塞原因
+reqflow metrics REQ-001             # metrics/REQ-001.json
+reqflow audit REQ-001               # 7 项不变量核对；失败 exit 1
+
+reqflow export-team REQ-001         # 导出 AgentTeams 形状的 tasks → context/REQ-001/agent-teams-export.json
+```
+
+每条命令都输出 JSON（可直接管道给 `jq`），默认退出码：`0` 成功 · `1` 用法 / 状态错误 · `2` 门禁拒绝。
+
+---
+
+## 流水线
+
+```
+DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READY ─▶ RUNNING ─▶ DONE
+                                                ▲                      │  ▲
+                                                └─ spec revise (gen+1)─┘  │
+                                                              BLOCKED / FAILED
+```
+
+| 阶段 | 命令 | 产物 |
+| --- | --- | --- |
+| 绑定 PRD | `prd` | `requirements/<ID>/prd.md`（原文，不改一字）+ `state.json` |
+| 澄清 | `clarify` / `answer` | `requirements/<ID>/qa.json`（启发式问题：验收 / 范围 / 非功能 / 用户 / 成功判据） |
+| SPEC 草稿 | `spec draft` | `specs/<ID>.spec.md`（PRD 摘要 + Q&A + 验收标准 + 机器可读任务块） |
+| **人工审批** | `spec approve --by <human>` | 记 `approvedHash`；`agent:*` 被拒；改口走 `spec revise` |
+| 拆分 + 门禁 | `plan` | `gates/<ID>.gate.json`（DAG 校验：唯一 / 依赖 / 无环）+ `tasks/<ID>/T*.md` |
+| 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
+| 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json` + 7 项不变量核对（事件重放） |
+| 团队适配 | `export-team` / `reconcile-team` | `agent-teams-export.json`；读 `team.json` 回填（`--apply`，仍走门禁） |
+
+### 三条硬门禁
+
+1. **门禁优先于执行**：`start` 只认 `dependsOn` 全部 `DONE` 的任务；越序 `exit 2` 并写 `gate_denied` 事件；`audit` 从事件流重放校验。
+2. **SPEC 是唯一人工审批点**：`approve` 必须 `--by <human>`，拒绝 `agent:` 身份；`plan` 前核对 `sha256(SPEC) == approvedHash`；改口 `gen+1` 后重新审批。
+3. **证据必需 + 可审计**：`complete` 要求任务处于 `RUNNING`、提供 `--summary`、至少一个**存在**的 `--evidence` 文件；证据绑定任务 / 时间 / 执行者。
+
+---
+
+## 物料仓（一次需求 = 一个目录）
+
+```
+reqflow.json                       workspace 配置（schema 1）
+requirements/REQ-001/prd.md        PRD 原文
+requirements/REQ-001/qa.json       Q&A（结构化）+ qa.md（可读）
+specs/REQ-001.spec.md              SPEC（唯一人工审批文件）
+gates/REQ-001.gate.json            门禁 DAG
+tasks/REQ-001/tasks.json           结构化任务输入
+tasks/REQ-001/T1.md ...            交给 Agent 的 Task 文件
+runs/REQ-001/T1/evidence.md        证据（真实文件，审计核对存在性）
+context/REQ-001/state.json         状态（单写者，原子写）
+context/REQ-001/events.jsonl       审计事件流（seq 严格递增）
+metrics/REQ-001.json               度量（从 state + events 现算）
+```
+
+`examples/demo` 里有一套完整跑出来的真实物料（3 个任务、3 份证据、16 条事件），可以直接打开看。
+
+---
+
+## 与 AgentTeams 结合
+
+适配层的字段对齐依据 AgentTeams 公开的 `TeamTask` 定义（`lib/types/types.d.ts`，MIT）：
+
+| reqflow | AgentTeams `TeamTask` |
+| --- | --- |
+| `task.id` | `id` |
+| `task.title` | `subject` |
+| 任务文件说明 + SPEC 指针 | `description` |
+| `TODO / RUNNING / BLOCKED / FAILED / DONE` | `pending / in_progress / pending / failed / completed` |
+| `task.dependsOn` | `dependencies` |
+| `task.assignee` | `assignee` |
+| `task.summary`（`DONE`） | `output` |
+
+- **导出**：`reqflow export-team REQ-001` 生成 `context/REQ-001/agent-teams-export.json`；队长按拓扑序用
+  `agent_teams_create_task` 建任务（依赖即门禁）。
+- **回填**：`reqflow reconcile-team REQ-001 --file <team.json> [--apply]` 读取 AgentTeams 的 `team.json`（`TeamState.tasks[]`）：
+  只有 `completed` **且** 依赖已 `DONE` 的任务才回填；`output` 写成 `runs/<ID>/<T>/agent-teams-output.md` 作为证据；
+  不加 `--apply` 只报告不改状态。
+
+> 本仓库**不包含** `dsh-agent-teams` 的代码；它只是一个接口适配器 + 需求交付主线。上游项目是 MIT 许可，
+> 引用其数据结构仅用于互操作。
+
+详细步骤与示例见 [docs/INTEGRATION.md](./docs/INTEGRATION.md)。
+
+---
+
+## 设计有据
+
+- **来源**：B 站视频《公司正式宣布开始AI自动化实现需求，可能真的要说拜拜啦》（`BV1Rex26dEWF`）口述整理稿。
+- **哪些是事实**：统一入口、物料仓、ID 贯穿、SPEC 唯一人工审批、DAG 门禁、AI 执行剩余流程、上下文沉淀、平台度量 —— 见
+  [DESIGN-NOTES](./docs/DESIGN-NOTES.md) §1。
+- **哪些是本项目的选择**：CLI + 零依赖、JSON 而非 YAML、SPEC 审批 hash、证据必需、事件重放审计、AgentTeams 适配 —— 见 §2。
+- **没做的**：代码行数 / Bug / 人工介入的自动采集（需接 VCS/CI）、Jira/GitLab 的 MCP 打通、自动 code review（AgentTeams 自带）。
+  见 §3。
+
+---
+
+## 测试与验证
+
+```
+$ node --test "test/*.test.ts"
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+```
+
+- `test/gate.test.ts` — DAG 校验（重复 / 未知 / 自依赖 / 环）、拓扑序、任务输入校验
+- `test/workflow.test.ts` — 阶段推进、审批规则（agent 被拒）、门禁拒绝（`exit 2`）、证据必需、失败重试、SPEC 篡改检测、改口 `gen+1`
+- `test/audit.test.ts` — 健康 workspace 审计通过；篡改 SPEC / 删除证据后审计失败
+- `test/team-adapter.test.ts` — 导出字段、`reconcile`（不带 `--apply` / 带 `--apply` / 乱序拒绝 / 不重复完成）
+- `test/cli.test.ts` — 子进程端到端：demo、完整 walk、`GATE DENIED` → exit 2、`audit` 退出码、`metrics` 完成度
+
+`examples/demo` 的审计结果：`ok: true`（7/7 项检查通过）。
+
+---
+
+## 项目结构
+
+```
+bin/reqflow.js             CLI 入口（薄封装，跑 src/cli.ts）
+src/
+  cli.ts                   命令路由 + 参数解析 + 输出 JSON
+  workflow.ts              状态机：bind / clarify / answer / spec / plan / start / complete / block / fail
+  gate.ts                  门禁 DAG 校验、拓扑序、就绪任务、阻塞依赖
+  spec.ts                  澄清启发式、SPEC 渲染、任务块解析、Task 文件渲染
+  store.ts                 workspace 布局、state 原子写、events.jsonl 追加
+  metrics.ts               度量（只从 state + events 计算）
+  audit.ts                 7 项不变量核对（含事件重放）
+  team-adapter.ts          AgentTeams TeamTask 导出 / team.json 回填
+  demo.ts                  端到端演示脚本
+test/                      node:test 测试（5 个文件，21 个用例）
+docs/                      ARCHITECTURE.md / DESIGN-NOTES.md / INTEGRATION.md / assets/pipeline.svg
+examples/demo/             跑完的真实物料仓
+scripts/                   pipeline 图生成 + 渲染脚本
+```
+
+---
+
+## 局限与路线图（v0.2）
+
+- SPEC 的任务块是 ```` ```json ```` 代码块（零依赖选择；YAML 需要额外的 parser）。
+- 度量目前是任务粒度（完成度、证据数、人工/Agent 动作、门禁拒绝、lead/cycle time）；代码行数、Bug、人工介入的自动采集需要接 VCS / CI。
+- 没有 DSH 插件封装：v0.2 计划把 `reqflow` 命令包成 DSH 工具（`requirement_*`），让队长在会话里直接调用。
+- 没有多需求看板：当前一个需求一个目录，`reqflow status` 列出全部。
+
+## License
+
+MIT © 2026 ingk888766-cloud（[github.com/ingk888766-cloud](https://github.com/ingk888766-cloud)）

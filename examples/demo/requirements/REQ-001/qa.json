@@ -1,0 +1,34 @@
+[
+  {
+    "id": "Q1",
+    "question": "验收标准是什么：用什么可观察的结果判断这个需求完成了？",
+    "answer": "运行 reqflow metrics 输出 JSON，且每条删除/新增任务都有证据文件；看板 Markdown 能生成。",
+    "askedAt": "2026-12-23T10:31:12.320Z",
+    "answeredAt": "2026-12-23T10:31:12.332Z",
+    "answeredBy": "human:demo-owner"
+  },
+  {
+    "id": "Q2",
+    "question": "范围边界：这次明确不做什么？哪些改动不允许碰？",
+    "answer": "本次只做导出，不改任务调度、不改门禁规则。",
+    "askedAt": "2026-12-23T10:31:12.320Z",
+    "answeredAt": "2026-12-23T10:31:12.344Z",
+    "answeredBy": "human:demo-owner"
+  },
+  {
+    "id": "Q3",
+    "question": "非功能约束：性能、安全、兼容性方面有没有硬指标或硬限制？",
+    "answer": "单需求 100 任务以内应在 1 秒内导出；不引入任何运行时依赖。",
+    "askedAt": "2026-12-23T10:31:12.320Z",
+    "answeredAt": "2026-12-23T10:31:12.356Z",
+    "answeredBy": "human:demo-owner"
+  },
+  {
+    "id": "Q4",
+    "question": "这个需求唯一的成功判据，用一句话怎么说？",
+    "answer": null,
+    "askedAt": "2026-12-23T10:31:12.320Z",
+    "answeredAt": null,
+    "answeredBy": null
+  }
+]

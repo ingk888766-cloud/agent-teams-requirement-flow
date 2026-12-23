@@ -1,0 +1,60 @@
+{
+  "requirementId": "REQ-001",
+  "spec": "specs/REQ-001.spec.md",
+  "gen": 1,
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "确认接口与数据模型",
+      "goal": "根据 SPEC 固化接口、数据模型与边界条件，产出可执行的技术约定。",
+      "deliverables": [
+        "接口与数据模型约定"
+      ],
+      "acceptance": [
+        "接口与数据模型写入 SPEC/文档，且与验收标准一致"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "T2",
+      "title": "实现需求",
+      "goal": "按 SPEC 实现：导出需求状态看板",
+      "inputs": [
+        "SPEC",
+        "T1 产出的接口与数据模型"
+      ],
+      "deliverables": [
+        "代码改动",
+        "运行证据"
+      ],
+      "acceptance": [
+        "运行 reqflow metrics 输出 JSON，且每条删除/新增任务都有证据文件；看板 Markdown 能生成。",
+        "本次只做导出，不改任务调度、不改门禁规则。",
+        "单需求 100 任务以内应在 1 秒内导出；不引入任何运行时依赖。"
+      ],
+      "tests": [
+        "新增或更新自动化测试并通过"
+      ],
+      "dependsOn": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "补齐测试与回归",
+      "goal": "补齐自动化测试与回归验证，对照 SPEC 的验收标准逐条给出证据。",
+      "deliverables": [
+        "测试结果",
+        "证据清单"
+      ],
+      "acceptance": [
+        "每条验收标准都有对应的测试或证据",
+        "全量回归通过"
+      ],
+      "dependsOn": [
+        "T1",
+        "T2"
+      ]
+    }
+  ]
+}

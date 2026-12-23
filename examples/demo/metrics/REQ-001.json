@@ -1,0 +1,21 @@
+{
+  "requirementId": "REQ-001",
+  "title": "导出需求状态看板",
+  "phase": "DONE",
+  "completion": 1,
+  "tasks": {
+    "total": 3,
+    "TODO": 0,
+    "RUNNING": 0,
+    "BLOCKED": 0,
+    "DONE": 3,
+    "FAILED": 0
+  },
+  "evidenceCount": 3,
+  "humanInterventions": 5,
+  "agentActions": 10,
+  "gateDenials": 0,
+  "leadTimeMs": 177,
+  "cycleTimeMs": 11,
+  "generatedAt": "2026-12-23T10:31:12.494Z"
+}

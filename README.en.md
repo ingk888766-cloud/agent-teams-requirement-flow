@@ -1,0 +1,111 @@
+# agent-teams-requirement-flow
+
+**Turn one natural-language requirement into an approved SPEC, an unbypassable gate DAG, tasks a multi-agent team can execute, and evidence + metrics for the whole run.**
+
+[中文](./README.md) · [Architecture](./docs/ARCHITECTURE.md) · [Design notes (中文)](./docs/DESIGN-NOTES.md) · [AgentTeams integration (中文)](./docs/INTEGRATION.md)
+
+![pipeline](docs/assets/pipeline.png)
+
+`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 21 tests passing
+
+## Why
+
+A multi-agent team plugin (e.g. [DeepSeek Harness AgentTeams](https://github.com/NanmiCoder/dsh-agent-teams)) answers **who does what**:
+captain, resumable members, task board with dependencies, direct messages, auto-claim, live panel, quality gates.
+
+It does not answer the **delivery** questions:
+
+| Question | Answer in this repo |
+| --- | --- |
+| Who defines "done"? | **SPEC** — the only file a human must review |
+| Who guarantees task order? | **Gate DAG** — a task cannot start until every dependency is DONE; no bypass switch |
+| Where is the proof? | **Evidence** — completion requires an existing file bound to task / time / actor |
+| How is the run measured? | **Metrics** — computed from state + event log, never self-reported |
+| Where is the human / AI boundary? | Humans answer clarification questions and approve the SPEC; AI does the rest in gate order |
+
+The invariants come from a real-world "AI fully-automatic requirement pipeline" brief (a Chinese Bilibili talk);
+facts vs. inference vs. design choices are separated in [docs/DESIGN-NOTES.md](./docs/DESIGN-NOTES.md).
+The adapter maps to AgentTeams' `TeamTask` (export) and reads its `team.json` (reconcile, `--apply`).
+
+**Not included**: no LLM calls, no agent runtime, no web UI. Execution is left to your agent
+(AgentTeams captain/members, or anything that can read a task file).
+
+## Hard gates
+
+1. **Gate first** — `start` refuses a task whose dependencies are not all `DONE` (exit 2, `gate_denied` event);
+   `audit` replays the event log to verify the order.
+2. **SPEC is the only human approval point** — `spec approve <ID> --by <human>`; `agent:*` identities are rejected;
+   `plan` checks `sha256(SPEC) == approvedHash`; a change is `spec revise` (gen+1) and needs a new approval.
+3. **Evidence required** — `complete` requires a `RUNNING` task, `--summary`, and at least one existing `--evidence` file.
+
+## Quick start
+
+```bash
+node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, AgentTeams export
+node --test "test/*.test.ts"                  # 21 tests: DAG, state machine, gates, audit, adapter, CLI e2e
+npm install -g . && reqflow help              # optional CLI install
+```
+
+```bash
+reqflow init my-ws && cd my-ws
+reqflow prd --file ../prd.md --title "Login API" --id REQ-001
+reqflow clarify REQ-001
+reqflow answer REQ-001 --question Q1 --text "200 + token on success, 401 on bad credentials"
+reqflow spec draft REQ-001
+reqflow spec approve REQ-001 --by "alice"     # the only human approval gate
+reqflow plan REQ-001                          # SPEC hash → gate DAG + task files
+reqflow start REQ-001 --task T2               # exit 2: GATE DENIED (depends on T1)
+reqflow start REQ-001 --task T1 --assignee agent:member
+reqflow complete REQ-001 --task T1 --summary "contract frozen" --evidence runs/REQ-001/T1/api.md
+reqflow metrics REQ-001
+reqflow audit REQ-001
+reqflow export-team REQ-001
+```
+
+Every command prints JSON. Exit codes: `0` ok · `1` usage/state error · `2` gate denied.
+
+## Pipeline
+
+```
+DRAFT → CLARIFYING → SPEC_READY → SPEC_APPROVED → TASKS_READY → RUNNING → DONE
+                                       ▲                      │  ▲
+                                       └─ spec revise (gen+1)─┘  │
+                                                     BLOCKED / FAILED
+```
+
+Material workspace (one requirement = one tree):
+`requirements/<ID>/prd.md`, `qa.json`, `specs/<ID>.spec.md`, `gates/<ID>.gate.json`,
+`tasks/<ID>/T*.md`, `runs/<ID>/<task>/evidence.md`, `context/<ID>/state.json`,
+`context/<ID>/events.jsonl`, `metrics/<ID>.json`.
+
+## AgentTeams adapter
+
+- `export-team <ID>` → `context/<ID>/agent-teams-export.json` with AgentTeams-shaped tasks
+  (`id`, `subject`, `description`, `status`, `dependencies`, `assignee`, `output`);
+  the captain creates them with `agent_teams_create_task`.
+- `reconcile-team <ID> --file <team.json> [--apply]` → reads `TeamState.tasks[]`
+  (usually `<workspace>/.agent-teams/<teamId>/team.json`); a `completed` task is applied only when its
+  dependencies are `DONE`, and its `output` becomes `runs/<ID>/<T>/agent-teams-output.md` evidence.
+
+No code from `dsh-agent-teams` is vendored; only its public `TeamTask` field names are used for interoperability.
+
+## Verify
+
+```
+$ node --test "test/*.test.ts"
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+```
+
+`examples/demo` audit: `ok: true` (7/7 checks).
+
+## Roadmap (v0.2)
+
+- DSH tool wrapper (`requirement_*`) so a captain can call the pipeline from a session.
+- VCS / CI hooks for code-line, bug and human-intervention metrics.
+- Multi-requirement board; YAML task blocks (optional parser).
+
+## License
+
+MIT © 2026 ingk888766-cloud ([github.com/ingk888766-cloud](https://github.com/ingk888766-cloud))

@@ -1,0 +1,41 @@
+{
+  "name": "agent-teams-requirement-flow",
+  "version": "0.1.0",
+  "description": "SPEC-gated, DAG-ordered requirement delivery for multi-agent teams. Turns a PRD into an approved SPEC, a gate DAG, task files, evidence and metrics — with human approval as the only manual gate — and exports/imports DeepSeek Harness AgentTeams team tasks.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "reqflow": "./bin/reqflow.js"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "files": [
+    "src",
+    "bin",
+    "docs",
+    "examples",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "demo": "node bin/reqflow.js demo",
+    "audit": "node bin/reqflow.js audit"
+  },
+  "keywords": [
+    "agent-teams",
+    "deepseek-harness",
+    "dsh-plugin",
+    "spec-driven-development",
+    "dag",
+    "orchestration",
+    "multi-agent",
+    "requirement-pipeline"
+  ]
+}

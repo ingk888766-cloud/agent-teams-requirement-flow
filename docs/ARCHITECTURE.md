@@ -1,0 +1,93 @@
+# 架构（ARCHITECTURE）
+
+![pipeline](assets/pipeline.png)
+
+## 1. 一条主链
+
+```
+PRD ──bind──▶ requirements/<ID>/prd.md（原文，不改一字）
+  │
+  ├──clarify──▶ qa.json（启发式问题：验收 / 范围 / 非功能 / 用户 / 成功判据）
+  ├──answer───▶ qa.json（人类回答；每次回答记事件）
+  ├──spec draft─▶ specs/<ID>.spec.md（PRD 摘要 + Q&A + 验收 + ```json 任务块）
+  ├──spec approve --by <human> ─▶ 审批：记 sha256（唯一人工审批点；agent 身份被拒）
+  ├──plan──────▶ gates/<ID>.gate.json + tasks/<ID>/T*.md（仅当 SPEC hash == 审批 hash）
+  ├──start─────▶ 只有依赖全部 DONE 的 Task 能 start（否则 exit 2 + gate_denied 事件）
+  ├──complete──▶ 必须 RUNNING + summary + ≥1 个存在的证据文件 → DONE
+  ├──metrics───▶ metrics/<ID>.json（只从 state + events 计算）
+  ├──audit─────▶ 不变量逐条核对（7 项，任一失败 exit 1）
+  └──export-team / reconcile-team ─▶ 与 AgentTeams 的任务板互通
+```
+
+## 2. 状态机
+
+```
+DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READY ─▶ RUNNING ─▶ DONE
+                                                ▲                      │  ▲
+                                                └─ spec revise (gen+1)─┘  │
+                                                              BLOCKED / FAILED
+```
+
+- `SPEC_READY → SPEC_APPROVED` 只能由人类（`--by` 不以 `agent:` 开头）。
+- `SPEC_APPROVED → TASKS_READY` 前必须核对 `sha256(SPEC) == approvedHash`。
+- `BLOCKED / FAILED` 可以重新 `start`（attempts + 1），不会绕过依赖检查。
+- 没有 reopen / undo：已 DONE 的 Task 不能回退（对应口述里的「人不能扭转门禁状态」）。
+
+## 3. 物料仓布局
+
+```
+reqflow.json
+requirements/<ID>/prd.md      requirements/<ID>/qa.json     requirements/<ID>/qa.md
+specs/<ID>.spec.md
+gates/<ID>.gate.json          tasks/<ID>/tasks.json         tasks/<ID>/<T>.md
+runs/<ID>/<T>/evidence.md
+context/<ID>/state.json       context/<ID>/events.jsonl      context/<ID>/agent-teams-export.json
+metrics/<ID>.json
+```
+
+一个写入者原则：`state.json` 只由 `src/store.ts` 原子写；每个动作追加一行 `events.jsonl`（seq 严格递增）。
+
+## 4. 门禁 DAG（`gate.ts`）
+
+- 校验：id 唯一、依赖存在、无自依赖、无环（DFS 三色）。
+- `topologicalOrder`：Kahn 算法，生成 `taskOrder`。
+- `readyTaskIds`：依赖全 DONE 且状态 TODO 的任务。
+- `blockingDependencies`：`start` 时列出未完成的依赖并写入 `gate_denied` 事件。
+
+## 5. 证据与审计
+
+- 证据 = workspace 内的相对路径 + kind + at + by + note；文件必须真实存在（`existsSync`）才允许 `complete`。
+- `audit` 的 7 项检查：SPEC hash、门禁 DAG 有效且与 state 一致、任务文件存在、DONE 任务有证据、
+  审批先于执行、门禁顺序（事件重放）、phase 与全任务 DONE 一致、事件 requirementId 一致。
+- 审计失败会指出具体文件/任务，便于定位。
+
+## 6. AgentTeams 适配（`team-adapter.ts`）
+
+| reqflow | AgentTeams `TeamTask` |
+| --- | --- |
+| `task.id` | `id` |
+| `task.title` | `subject` |
+| 任务文件说明 + SPEC 指针 | `description` |
+| `TODO / RUNNING / BLOCKED / FAILED / DONE` | `pending / in_progress / pending / failed / completed` |
+| `dependsOn` | `dependencies` |
+| `assignee` | `assignee` |
+| `summary`（DONE） | `output` |
+
+- `export-team <ID>` 写 `context/<ID>/agent-teams-export.json`（`{requirementId, spec, gate, tasks}`）；
+  队长按顺序 `agent_teams_create_task` 建任务。
+- `reconcile-team <ID> --file team.json [--apply]` 读取 AgentTeams 的 `team.json`（TeamState，`tasks[]`）：
+  id 对齐；`completed` 的任务在**门禁允许时**（依赖已 DONE）通过正常路径 start → complete，
+  并把 `output` 写成 `runs/<ID>/<T>/agent-teams-output.md` 作为证据；`--apply` 才落状态。
+- 本仓库不包含 dsh-agent-teams 的代码；字段对齐依据其公开的 `lib/types/types.d.ts`（MIT）。
+
+## 7. 度量
+
+`metrics/<ID>.json` 字段：`completion`（DONE/总数）、`tasks` 各状态计数、`evidenceCount`、
+`humanInterventions`（actor 以 `human:` 开头的事件数）、`agentActions`、`gateDenials`、
+`leadTimeMs`（创建 → requirement_done）、`cycleTimeMs`（各任务 start→finish 的平均）。
+全部由 `computeMetrics(state, events)` 现算，不落任何自报数字。
+
+## 8. 测试
+
+`node --test test/*.test.ts`：21 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
+证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端。
