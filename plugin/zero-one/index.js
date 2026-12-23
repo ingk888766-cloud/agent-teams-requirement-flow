@@ -225,6 +225,7 @@ export async function apply(ctx, config = {}) {
       const snapshot = await service.snapshot();
       // 结合需求流水线：把 reqflow workspace 的需求摘要一起放进快照（面板「需求流水线」条用）
       try { snapshot.requirements = await requirementSummary(config); } catch (e) { snapshot.requirements = null; snapshot.requirementError = e && e.message ? e.message : String(e); }
+      try { snapshot.taskInteractions = await taskInteractionsSummary(config); } catch (e) { snapshot.taskInteractions = null; }
       return json(snapshot);
     } catch (error) { return json({ ok: false, error: { code: error.code ?? 'UNAVAILABLE', message: 'Company projection unavailable' } }, 503); }
   } }));
@@ -468,6 +469,38 @@ async function requirementSummary(config) {
       out.push({ requirementId: st.requirementId, title: st.title, phase: st.phase, gen: st.gen, tasks });
     }
     return out.reverse();
+  } catch {
+    return null;
+  }
+}
+
+// 团队任务交互的证据：读 team.json 的 tasks[]，带 assignee / 验收结果 / 命令 / output 摘要
+async function taskInteractionsSummary(config) {
+  if (!config || !config.workspace) return null;
+  try {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const file = path.join(config.workspace, '.agent-teams', config.teamId || 'zero-one-company', 'team.json');
+    if (!fs.existsSync(file)) return [];
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const tasks = Array.isArray(raw.tasks) ? raw.tasks : [];
+    let ownerDisplay = (x) => x;
+    try { ({ ownerDisplay } = await import('../../src/zero-one.ts')); } catch {}
+    return tasks.slice(-40).reverse().map((t) => ({
+      id: t.id, subject: t.subject, status: t.status,
+      assignee: t.assignee || null,
+      assigneeName: t.assignee ? (ownerDisplay(t.assignee) || t.assignee) : null,
+      updatedAt: t.updatedAt || null,
+      output: typeof t.output === 'string' ? t.output.slice(0, 260) : null,
+      acceptance: Array.isArray(t.acceptanceResults) ? t.acceptanceResults.slice(0, 6).map((a) => ({
+        status: a.status || null, exitCode: a.exitCode ?? null,
+        evidence: typeof a.evidence === 'string' ? a.evidence.slice(0, 180) : null,
+      })) : [],
+      commands: Array.isArray(t.commandsRun) ? t.commandsRun.slice(0, 6).map((c) => ({
+        command: String(c.command || '').slice(0, 140), exitCode: c.exitCode ?? null,
+      })) : [],
+      changedPaths: Array.isArray(t.changedPaths) ? t.changedPaths.slice(0, 8) : [],
+    }));
   } catch {
     return null;
   }
