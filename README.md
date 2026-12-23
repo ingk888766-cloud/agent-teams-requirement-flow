@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 59 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 64 tests passing
 
 ---
 
@@ -202,8 +202,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 59
-ℹ pass 59
+ℹ tests 64
+ℹ pass 64
 ℹ fail 0
 ```
 
@@ -224,6 +224,7 @@ $ node --test "test/*.test.ts"
 - `test/cli-errors.test.ts` — CLI 错误路径：未知命令 / 缺参数 / 未知 ID；approve 缺 --by；start 未知任务；complete 缺 --evidence（exit 1）
 - `test/cli-extra.test.ts` — `--workspace` 相对路径 + `board`；`metrics --git` 只在 git 仓库且给了才出 `vcs`；approve 拒非法任务块
 - `test/audit-more.test.ts` — DRAFT 审计（8 项、无 spec hash、无 gate）；篡改 SPEC 后 spec-hash fail；删 gate / 任务文件 fail；export 前未 plan 报错；reconcile 跳过 in_progress；`plan --tasks` 覆盖≠SPEC 任务块 → 拒绝
+- `test/audit-adversarial.test.ts` — 对抗性：伪造 task_started 触发 gate-order fail；把 spec_approved 挪到执行之后触发 approval-before-execution fail；删一行事件 → event-seq fail；phase 改成 DONE 但有 TODO → phase-done fail；外域 requirementId → event-ids fail
 - **门禁细节**：`plan --tasks <tasks.json>` 的覆盖必须与已审批 SPEC 里的任务块逐项一致（否则拒绝：要改任务就改 SPEC 并重新审批）。
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。

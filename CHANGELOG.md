@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 — 2026-12-23
+
+### Tests
+
+- 64 `node:test` cases (was 59): adversarial audit tests — fabricated `task_started` (gate-order), spec_approved moved after a task_started (approval-before-execution), removed event line (event-seq), phase=DONE with TODO task (phase-done), foreign requirement id (event-ids).
+- Coverage: lines 96.98% · branches 76.65% · functions 95.73%.
+
 ## 0.17.0 — 2026-12-23
 
 ### Fixed
