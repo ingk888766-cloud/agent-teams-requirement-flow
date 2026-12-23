@@ -4,7 +4,7 @@
 
 ### Fixed — panel now loads in a real DSH web profile
 
-- Client module id in `plugin/zero-one/client.js` changed from `@local/xiaoshe-company-evolution` to `agent-teams-requirement-flow` (mismatch caused duplicate factory registration).
+- Client module id in `plugin/zero-one/client.js` changed from the old local module id to `agent-teams-requirement-flow` (mismatch caused duplicate factory registration).
 - cordis patch row name is now the bare package specifier `agent-teams-requirement-flow`, and package `exports["."]` points at `plugin/index.js` (DSH only treats a bare package row as a client-plugin bundle; `./pipeline` keeps the library entry).
 - Verified on a throwaway profile (`web3`, port 4191, isolated data copy): snapshot 200 with `requirements` (REQ-001 · 登录接口 · TASKS_READY · 0/3), `/requirement-flow/` 200, sidebar `公司成长图谱` opens the panel with the 需求流水线 ribbon.
 
