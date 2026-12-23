@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { auditRequirement } from "../src/audit.ts";
 import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
 import { initWorkspace, loadGate, loadState } from "../src/store.ts";
-import { bindRequirement } from "../src/workflow.ts";
+import { approveSpec, bindRequirement, draftSpec, planRequirement } from "../src/workflow.ts";
 import { readyWorkspace } from "./helpers.ts";
 
 function draftWorkspace(): string {
@@ -65,4 +65,17 @@ test("export before plan throws; reconcile reports in-progress as skipped and mi
   assert.equal(r.skipped.length, 1);
   assert.match(r.skipped[0].reason, /status is in_progress/);
   assert.deepEqual(r.unresolved.sort(), ["T2", "T3"]);
+});
+
+test("plan rejects a task override that does not match the approved SPEC task block", () => {
+  const dir = draftWorkspace();
+  draftSpec(dir, "REQ-001");
+  approveSpec(dir, "REQ-001", "alice");
+  assert.throws(
+    () => planRequirement(dir, "REQ-001", { taskInputs: [{ id: "X1", title: "injected", goal: "g", acceptance: ["a"], dependsOn: [] }] }),
+    /must equal the approved SPEC task block/,
+  );
+  const state = loadState(dir, "REQ-001");
+  assert.equal(state.phase, "SPEC_APPROVED");
+  assert.equal(state.gate, null);
 });

@@ -100,7 +100,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   spec approve <ID> --by <human name>                the only human approval gate
   spec revise <ID> --by <human name>                 contract change: gen+1, re-approve
   spec show <ID>                                     print the SPEC
-  plan <ID> [--tasks <tasks.json>]                   gate DAG + task files (needs SPEC_APPROVED)
+  plan <ID> [--tasks <tasks.json>]                   gate DAG + task files (needs SPEC_APPROVED; --tasks must match the SPEC task block)
   status [<ID>]                                      state, ready tasks, blockers
   next <ID>                                          list ready tasks
   start <ID> --task <T> [--assignee agent:name]      start a task (dependencies must be DONE)

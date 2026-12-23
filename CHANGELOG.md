@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.0 — 2026-12-23
+
+### Fixed
+
+- **Plan override guard**: `plan --tasks <file>` / `planRequirement(..., { taskInputs })` no longer lets a caller inject
+  tasks that differ from the approved SPEC task block; a differing override is rejected (edit the SPEC and re-approve).
+  Found in a self code review: the override could have bypassed the single-human-approval invariant.
+
+### Tests
+
+- 58 `node:test` cases (was 57): differing override rejected, phase stays SPEC_APPROVED, no gate written.
+- Coverage: lines 96.98% · branches 75.76% · functions 95.73%.
+
 ## 0.15.0 — 2026-12-23
 
 ### Tests

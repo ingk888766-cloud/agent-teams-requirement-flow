@@ -94,8 +94,8 @@ metrics/<ID>.json
 
 ## 8. 测试
 
-`node --test test/*.test.ts`：57 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
-证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计、JUnit 测试统计、只读报告与看板、CLI 补充用例、spec 启发式/解析用例、store 错误与过期锁用例、CLI 错误路径与额外用例、audit 失败分支。
+`node --test test/*.test.ts`：58 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
+证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计、JUnit 测试统计、只读报告与看板、CLI 补充用例、spec 启发式/解析用例、store 错误与过期锁用例、CLI 错误路径与额外用例、audit 失败分支、plan 覆盖守卫。
 
 ## 9. DSH 插件封装（可选）
 

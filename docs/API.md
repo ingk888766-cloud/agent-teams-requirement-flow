@@ -37,7 +37,7 @@
 | `draftSpec(dir, id, {force?, taskInputs?, actor?})` | `DRAFT/CLARIFYING/SPEC_READY` | 渲染 SPEC（含 ```` ```json ```` 任务块）→ `SPEC_READY` |
 | `approveSpec(dir, id, by)` | `SPEC_READY`；`by` 必须是人类 | 记 `approvedHash = sha256(SPEC)` → `SPEC_APPROVED` |
 | `reviseSpec(dir, id, by)` | `SPEC_APPROVED` | `gen+1`，清审批 → `SPEC_READY` |
-| `planRequirement(dir, id, {taskInputs?, actor?})` | `SPEC_APPROVED` 且 `sha256(SPEC)==approvedHash` | 写 gate + task 文件 → `TASKS_READY` |
+| `planRequirement(dir, id, {taskInputs?, actor?})` | `SPEC_APPROVED` 且 `sha256(SPEC)==approvedHash`；`taskInputs` 若给必须与 SPEC 任务块一致 | 写 gate + task 文件 → `TASKS_READY` |
 | `startTask(dir, id, taskId, {assignee?, actor?})` | 依赖全 DONE | `RUNNING`（attempt+1）；否则 `gate_denied` 事件 + `FlowError(code 2)` |
 | `completeTask(dir, id, taskId, {summary, evidence[], kind?, actor?})` | 任务 `RUNNING`、summary 非空、证据文件存在 | `DONE`；全 DONE → 需求 `DONE` |
 | `blockTask` / `failTask(dir, id, taskId, reason, actor?)` | `TODO/RUNNING` / `RUNNING` | `BLOCKED` / `FAILED`（可重 start） |

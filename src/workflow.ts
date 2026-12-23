@@ -251,8 +251,19 @@ function planRequirementImpl(
       1,
     );
   }
-  const tasks = opts.taskInputs ?? parseSpecTasks(specText);
-  if (!tasks) throw new FlowError("no task block found in the SPEC", 1);
+  const specTasks = parseSpecTasks(specText);
+  if (!specTasks) throw new FlowError("no task block found in the SPEC", 1);
+  if (opts.taskInputs) {
+    const norm = (ts: TaskInput[]) =>
+      ts.map((t) => ({ id: t.id, title: t.title, goal: t.goal, acceptance: t.acceptance, dependsOn: t.dependsOn }));
+    if (JSON.stringify(norm(opts.taskInputs)) !== JSON.stringify(norm(specTasks))) {
+      throw new FlowError(
+        "task override must equal the approved SPEC task block — edit the SPEC and re-approve instead",
+        1,
+      );
+    }
+  }
+  const tasks = specTasks;
   const check = validateTaskInputs(tasks);
   if (!check.ok) throw new FlowError("invalid task block: " + check.errors.join("; "), 1);
 

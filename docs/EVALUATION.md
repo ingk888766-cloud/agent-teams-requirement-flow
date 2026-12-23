@@ -8,10 +8,10 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 57 / pass 57 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 58 / pass 58 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（10/10 检查） |
-| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **96.96%** · branches 75.59% · functions 95.68%（bin + plugin + src，2026-12-23 20:37 运行） |
+| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **96.98%** · branches 75.76% · functions 95.73%（bin + plugin + src，2026-12-23 20:52 运行） |
 | 性能烟测 | `node scripts/bench.mjs 120` | 120 任务链：plan 246 ms · 120×(start+complete) 3402 ms（28.35 ms/任务）· audit 20 ms · export 3 ms · report 18 ms · auditOk true（本机 20:33） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
 | 演示度量 | `examples/demo/metrics/REQ-001.json` | `completion: 1`, `humanInterventions: 5`, `agentActions: 10`, `gateDenials: 0` |
@@ -22,7 +22,7 @@
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
 | 代码量 | `src/*.ts`（15 个文件）+ `plugin/index.js` | 约 2,200 行 src + 约 220 行 plugin（无运行时依赖） |
 
-## 2. 测试覆盖（57 个用例）
+## 2. 测试覆盖（58 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
@@ -39,6 +39,7 @@
 - **CLI 错误路径（2）**：未知命令 / 缺参数 / 未知 ID；approve 缺 --by；start 未知任务；complete 缺 --evidence（均 exit 1）。
 - **CLI 额外（3）**：`--workspace` 相对路径 + `board`；`metrics --git` 仅 git 仓且给了才出 `vcs`；approve 拒非法任务块。
 - **审计失败分支（4）**：DRAFT 8 项（无 spec hash、无 gate）；篡改 SPEC → spec-hash fail；删 gate / 任务文件 → fail；export 未 plan 报错、reconcile 跳过 in_progress。
+- **plan 覆盖守卫（1）**：`plan --tasks` 覆盖 ≠ 已审批 SPEC 的任务块 → 抛错，phase 仍 SPEC_APPROVED、gate 仍未生成。
 - **JUnit（2）**：parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 注入 `tests`，不带时无 `tests`。
 - **看板（2）**：renderBoard 多需求行（含 ready / blocked）；空工作区提示。
 
