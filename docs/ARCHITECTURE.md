@@ -15,7 +15,7 @@ PRD ──bind──▶ requirements/<ID>/prd.md（原文，不改一字）
   ├──start─────▶ 只有依赖全部 DONE 的 Task 能 start（否则 exit 2 + gate_denied 事件）
   ├──complete──▶ 必须 RUNNING + summary + ≥1 个存在的证据文件 → DONE
   ├──metrics───▶ metrics/<ID>.json（只从 state + events 计算）
-  ├──audit─────▶ 不变量逐条核对（8 项，任一失败 exit 1）
+  ├──audit─────▶ 不变量逐条核对（10 项，任一失败 exit 1）
   └──export-team / reconcile-team ─▶ 与 AgentTeams 的任务板互通
 ```
 
@@ -57,8 +57,8 @@ metrics/<ID>.json
 ## 5. 证据与审计
 
 - 证据 = workspace 内的相对路径 + kind + at + by + note；文件必须真实存在（`existsSync`）才允许 `complete`。
-- `audit` 的 8 项检查：SPEC hash、门禁 DAG 有效且与 state 一致、任务文件存在、DONE 任务有证据、
-  审批先于执行、门禁顺序（事件重放）、phase 与全任务 DONE 一致、事件 requirementId 一致、事件 seq 连续（1..n）。
+- `audit` 的 10 项检查：spec-hash、gate-dag、gate-state、task-files、evidence、approval-before-execution、
+  gate-order（事件重放）、phase-done、event-ids、event-seq（1..n 连续）。
 - 审计失败会指出具体文件/任务，便于定位。
 
 ## 6. AgentTeams 适配（`team-adapter.ts`）

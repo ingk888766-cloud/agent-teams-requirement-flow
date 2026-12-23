@@ -117,7 +117,7 @@ $ node --test "test/*.test.ts"
 ℹ fail 0
 ```
 
-`examples/demo` audit: `ok: true` (8/8 checks).
+`examples/demo` audit: `ok: true` (10/10 checks).
 
 ## Roadmap
 

@@ -99,7 +99,7 @@ reqflow complete REQ-001 --task T1 --summary "接口与数据模型已定稿" --
 reqflow status REQ-001              # 阶段 / 就绪任务 / 阻塞原因
 reqflow metrics REQ-001             # metrics/REQ-001.json
 reqflow metrics REQ-001 --git       # 附加 git log 统计（commits / insertions / deletions / filesChanged）
-reqflow audit REQ-001               # 8 项不变量核对；失败 exit 1
+reqflow audit REQ-001               # 10 项检查逐条核对；失败 exit 1
 
 reqflow export-team REQ-001         # 导出 AgentTeams 形状的 tasks → context/REQ-001/agent-teams-export.json
 ```
@@ -125,7 +125,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 | **人工审批** | `spec approve --by <human>` | 记 `approvedHash`；`agent:*` 被拒；改口走 `spec revise` |
 | 拆分 + 门禁 | `plan` | `gates/<ID>.gate.json`（DAG 校验：唯一 / 依赖 / 无环）+ `tasks/<ID>/T*.md` |
 | 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
-| 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计）+ 8 项不变量核对（事件重放） |
+| 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计）+ 10 项检查逐条核对（事件重放） |
 | 团队适配 | `export-team` / `reconcile-team` | `agent-teams-export.json`；读 `team.json` 回填（`--apply`，仍走门禁） |
 
 ### 三条硬门禁
@@ -212,7 +212,7 @@ $ node --test "test/*.test.ts"
 - `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放
 - `test/vcs.test.ts` — gitStats（commits / insertions / deletions / filesChanged / `--since`）；`generateMetrics --git` 才注入 `vcs` 字段
 
-`examples/demo` 的审计结果：`ok: true`（8/8 项检查通过）。
+`examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 
 ---
 
@@ -242,7 +242,7 @@ src/
   spec.ts                  澄清启发式、SPEC 渲染、任务块解析、Task 文件渲染
   store.ts                 workspace 布局、state 原子写、events.jsonl 追加、CLI workspace 互斥锁
   metrics.ts               度量（只从 state + events 计算）
-  audit.ts                 8 项不变量核对（含事件重放）
+  audit.ts                 10 项检查（含事件重放与 event-seq）
   team-adapter.ts          AgentTeams TeamTask 导出 / team.json 回填
   demo.ts                  端到端演示脚本
 test/                      node:test 测试（5 个文件，21 个用例）

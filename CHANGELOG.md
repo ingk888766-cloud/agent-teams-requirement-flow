@@ -30,7 +30,7 @@
 
 - **CLI workspace lock** (`<workspace>/.reqflow.lock`): every write command holds it for its whole read-modify-write cycle.
   Stale lock (60 s) is removed; waiting is bounded by `REQFLOW_LOCK_TIMEOUT_MS` (default 3000 ms) → `workspace is busy` (exit 1).
-- **`audit` 8th check `event-seq`**: event sequence numbers must be contiguous (1..n); catches lost or rewritten audit lines.
+- **`audit` new check `event-seq`** (10 checks in total): event sequence numbers must be contiguous (1..n); catches lost or rewritten audit lines.
 - **`reqflow --version` / `-V`**.
 
 ### Tests
@@ -72,7 +72,7 @@ First public version.
   evidence is bound to task, time and actor.
 - **Metrics**: computed from state + append-only event log (`completion`, task status counts,
   `evidenceCount`, `humanInterventions`, `agentActions`, `gateDenials`, `leadTimeMs`, `cycleTimeMs`).
-- **Audit**: 7 invariant checks including event-log replay of gate order; exit 1 on any failure.
+- **Audit**: invariant checks including event-log replay of gate order; exit 1 on any failure (9 checks in 0.1.0; `event-seq` added in 0.3.0 -> 10).
 - **AgentTeams adapter**: export AgentTeams-shaped tasks (`id`, `subject`, `description`, `status`,
   `dependencies`, `assignee`, `output`) and reconcile a `team.json` (`TeamState.tasks[]`) back into the
   requirement — only when the gate allows it, with the member `output` stored as evidence.
