@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.25.0 — 2026-12-23
+
+### Changed
+
+- Restructure: the Zero One company plugin now lives under `plugin/zero-one/` (one plugin tree: `plugin/index.js` = requirement flow + company host + dashboard; `plugin/zero-one/` = company host/client/lib).
+- Exports updated: `./zero-one` → `./plugin/zero-one/index.js`, `./client` → `./plugin/zero-one/client.js`.
+
+### Fixed
+
+- package.json `exports` keys normalized to `./zero-one` and `./client` (a bare `zero-one`/`client` key made the whole package un-importable: ERR_INVALID_PACKAGE_CONFIG).
+- `plugin/index.js`: zeroOne config can also be read from `ZERO_ONE_CONFIG_FILE` (path to a JSON file).
+
 ## 0.24.0 — 2026-12-23
 
 ### Changed
@@ -13,15 +25,15 @@
 ### Changed — 公司插件与需求流水线合成一个包
 
 - `plugin/index.js`: when `config.zeroOne` is set, also mounts the Zero One company plugin host (`zero_one_company` tool + `/api/plugins/zero-one-company/*`).
-- `package.json`: exports `./zero-one` and `./client` (→ `zero-one/client.js`), and `dsh.client` (layout/sidebar/locale) so the Growth Neurons panel ships with the same package.
-- `zero-one/client.js`: panel header gets a 「需求流水线 ↗」 link to `/requirement-flow/`.
+- `package.json`: exports `./zero-one` and `./client` (→ `plugin/zero-one/client.js`), and `dsh.client` (layout/sidebar/locale) so the Growth Neurons panel ships with the same package.
+- `plugin/zero-one/client.js`: panel header gets a 「需求流水线 ↗」 link to `/requirement-flow/`.
 - `plugin/cordis.patch.yml`: `zeroOne:` config block documented (commented placeholder).
 
 ## 0.22.0 — 2026-12-23
 
 ### Added
 
-- **`zero-one/` — the Zero One company-evolution plugin itself** (the Collective Intelligence / Growth Neurons panel):
+- **`plugin/zero-one/` — the Zero One company-evolution plugin itself** (the Collective Intelligence / Growth Neurons panel):
   11-owner roster, evidence-backed knowledge, private experience with review gates, Growth Neurons client
   (`client.js` + `styles.css`), host tool `zero_one_company` (`index.js`), locale, icon. Local absolute paths were
   replaced with placeholders; `cordis.patch.yml` is a template (workspace / evidenceRoots / teamId / dataRoot).

@@ -93,9 +93,9 @@ Zero-dependency dashboard: `reqflow serve [--port 4180] [--workspace <dir>]` -> 
 Requirement list on the left; tasks / 10-item audit / metrics / recent events on the right; refreshes every 3 s.
 The DSH plugin registers the same page at `/requirement-flow/` on the host web server.
 
-## Zero One team plugin (`zero-one/`)
+## Zero One team plugin (`plugin/zero-one/`)
 
-The Zero One Collective Intelligence / Growth Neurons panel itself is in `zero-one/` — vendored from the owner's `zero-one-company-evolution` plugin:
+The Zero One Collective Intelligence / Growth Neurons panel itself is in `plugin/zero-one/` — vendored from the owner's `zero-one-company-evolution` plugin:
 11-owner roster, evidence-backed knowledge (`lib/vendor/knowledge.json`), private experience + review gates (`lib/experience.js`, `lib/service.js`),
 the Growth Neurons client (`client.js` + `styles.css`) and the host tool `zero_one_company` (`index.js`).
 Local absolute paths are replaced by `<local>/` / `<home>/`; `cordis.patch.yml` is a template (fill workspace / evidenceRoots / teamId / dataRoot).

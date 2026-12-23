@@ -455,8 +455,8 @@ async function requirementSummary(config) {
   const dir = config && config.reqflowWorkspace;
   if (!dir) return null;
   try {
-    const { listRequirementIds, loadState } = await import('../src/store.ts');
-    const { ownerDisplay } = await import('../src/zero-one.ts');
+    const { listRequirementIds, loadState } = await import('../../src/store.ts');
+    const { ownerDisplay } = await import('../../src/zero-one.ts');
     const out = [];
     for (const id of listRequirementIds(dir).slice(-30)) {
       let st;

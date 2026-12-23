@@ -5,7 +5,7 @@ owner 岗位（11 个）：零壹（协调）、衡策（工程与架构）、�
 知序（工程与成长/知识与文档）、守衡（可靠性与恢复）、明鉴（独立质量）、知衡（客户与产品/需求与 UX）、
 慎行（独立安全）、衡账（成本与商务）、衡图（界面与可视化）、衡验（工程与交付/发布与验收）。
 
-每个岗位在 `owners.json` 里有 `id` / `displayName` / `role` / `scenes` / `routing.owns`。插件本体（owners 名册、知识/经验、Growth Neurons 客户端、`zero_one_company` 工具）在仓库的 `zero-one/` 目录。
+每个岗位在 `owners.json` 里有 `id` / `displayName` / `role` / `scenes` / `routing.owns`。插件本体（owners 名册、知识/经验、Growth Neurons 客户端、`zero_one_company` 工具）在仓库的 `plugin/zero-one/` 目录。
 本仓库做两件事：**把需求任务派到 owner 岗位**，和**从 Zero One 任务板回填状态**。不改 Zero One 的任何数据。
 
 ## 0. 分工

@@ -176,9 +176,9 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 同一张页面也由 DSH 插件注册在宿主路由 `/requirement-flow/` 上（插件 `config.workspace` 或 cwd 决定看哪个物料仓）。
 
-## Zero One 团队插件（`zero-one/`）
+## Zero One 团队插件（`plugin/zero-one/`）
 
-图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`zero-one/`（来自主人的 `zero-one-company-evolution` 插件，随仓库发布）。
+图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`plugin/zero-one/`（来自主人的 `zero-one-company-evolution` 插件，随仓库发布）。
 
 - **owner 名册（11 岗位）**：零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验（role、scenes、capabilities、boundaries、routing）
 - **证据支撑的知识**：`lib/vendor/knowledge.json`（知识卡 → 来源 + 引文 + sha256），`lib/source.js` 校验来源
@@ -191,7 +191,7 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 需求流水线怎么接它（[docs/INTEGRATION.md](./docs/INTEGRATION.md)）：`zero-one-export` 派工 → `zero-one-push` 写进 Zero One 的 `team.json` 任务板 → owner 完成后 `zero-one-reconcile` 回填（completed 且依赖全 DONE），证据落 `runs/<ID>/<T>/zero-one-output.md`。
 
-**两个插件合成一个包**：`plugin/index.js` 在 `config.zeroOne` 配置存在时同时挂上公司插件 host（工具 `zero_one_company` + `/api/plugins/zero-one-company/*`）；`package.json` 的 `dsh.client` + `exports["./client"]` 指向 `zero-one/client.js`，装这一个包就有 Growth Neurons 面板；面板标题栏有「需求流水线 ↗」链接到 `/requirement-flow/`。
+**两个插件合成一个包**：`plugin/index.js` 在 `config.zeroOne` 配置存在时同时挂上公司插件 host（工具 `zero_one_company` + `/api/plugins/zero-one-company/*`）；`package.json` 的 `dsh.client` + `exports["./client"]` 指向 `plugin/zero-one/client.js`，装这一个包就有 Growth Neurons 面板；面板标题栏有「需求流水线 ↗」链接到 `/requirement-flow/`。
 
 ## 与 Zero One 公司团队结合（owner 岗位）
 

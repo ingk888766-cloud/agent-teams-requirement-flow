@@ -241,12 +241,16 @@ export function apply(ctx, config = {}) {
   // when the caller passes config.zeroOne. The company plugin registers zero_one_company and its
   // /api/plugins/zero-one-company/* routes; its client (zero-one/client.js) ships as this package's ./client.
   const zeroOneConfig = config.zeroOne || (() => {
-    try { return process.env.ZERO_ONE_CONFIG ? JSON.parse(process.env.ZERO_ONE_CONFIG) : null; } catch { return null; }
+    try {
+      if (process.env.ZERO_ONE_CONFIG) return JSON.parse(process.env.ZERO_ONE_CONFIG);
+      if (process.env.ZERO_ONE_CONFIG_FILE) return JSON.parse(readFileSync(process.env.ZERO_ONE_CONFIG_FILE, "utf8"));
+      return null;
+    } catch { return null; }
   })();
   if (zeroOneConfig && typeof ctx.inject === "function") {
     try {
       ctx.inject(["connection", "agents"], (inner) => {
-        import("../zero-one/index.js")
+        import("./zero-one/index.js")
           .then(({ apply: applyZeroOne }) => applyZeroOne(inner, zeroOneConfig))
           .catch((e) => console.error("[requirement-flow] zero-one attach failed: " + (e && e.message ? e.message : String(e))));
       });
