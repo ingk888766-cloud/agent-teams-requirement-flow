@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0 — 2026-12-23
+
+### Changed — 公司插件与需求流水线合成一个包
+
+- `plugin/index.js`: when `config.zeroOne` is set, also mounts the Zero One company plugin host (`zero_one_company` tool + `/api/plugins/zero-one-company/*`).
+- `package.json`: exports `./zero-one` and `./client` (→ `zero-one/client.js`), and `dsh.client` (layout/sidebar/locale) so the Growth Neurons panel ships with the same package.
+- `zero-one/client.js`: panel header gets a 「需求流水线 ↗」 link to `/requirement-flow/`.
+- `plugin/cordis.patch.yml`: `zeroOne:` config block documented (commented placeholder).
+
 ## 0.22.0 — 2026-12-23
 
 ### Added

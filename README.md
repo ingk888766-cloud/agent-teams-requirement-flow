@@ -191,6 +191,8 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 需求流水线怎么接它（[docs/INTEGRATION.md](./docs/INTEGRATION.md)）：`zero-one-export` 派工 → `zero-one-push` 写进 Zero One 的 `team.json` 任务板 → owner 完成后 `zero-one-reconcile` 回填（completed 且依赖全 DONE），证据落 `runs/<ID>/<T>/zero-one-output.md`。
 
+**两个插件合成一个包**：`plugin/index.js` 在 `config.zeroOne` 配置存在时同时挂上公司插件 host（工具 `zero_one_company` + `/api/plugins/zero-one-company/*`）；`package.json` 的 `dsh.client` + `exports["./client"]` 指向 `zero-one/client.js`，装这一个包就有 Growth Neurons 面板；面板标题栏有「需求流水线 ↗」链接到 `/requirement-flow/`。
+
 ## 与 Zero One 公司团队结合（owner 岗位）
 
 Zero One Collective Intelligence（`zero-one-company-evolution`）的 owner 名册（11）：
