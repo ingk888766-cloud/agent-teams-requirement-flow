@@ -3,16 +3,16 @@
   "title": "导出需求状态看板",
   "phase": "DONE",
   "gen": 1,
-  "createdAt": "2026-12-23T10:31:12.306Z",
-  "updatedAt": "2026-12-23T10:31:12.466Z",
+  "createdAt": "2026-12-23T11:01:36.553Z",
+  "updatedAt": "2026-12-23T11:01:36.744Z",
   "prd": "requirements/REQ-001/prd.md",
   "qa": "requirements/REQ-001/qa.json",
   "spec": {
     "file": "specs/REQ-001.spec.md",
     "approvedBy": "demo-owner",
-    "approvedAt": "2026-12-23T10:31:12.383Z",
-    "approvedHash": "10572b78202ca4506274cad261aadc022fb16b3ea5659c28644af988e9ca629d",
-    "draftHash": "10572b78202ca4506274cad261aadc022fb16b3ea5659c28644af988e9ca629d"
+    "approvedAt": "2026-12-23T11:01:36.639Z",
+    "approvedHash": "fadefb0d2e37b8bfbb92ce16ab22e791a1e3d94e5370627b68048b72b1b43a7f",
+    "draftHash": "fadefb0d2e37b8bfbb92ce16ab22e791a1e3d94e5370627b68048b72b1b43a7f"
   },
   "gate": {
     "file": "gates/REQ-001.gate.json"
@@ -25,13 +25,13 @@
       "status": "DONE",
       "assignee": "agent:member",
       "attempts": 1,
-      "startedAt": "2026-12-23T10:31:12.414Z",
-      "finishedAt": "2026-12-23T10:31:12.425Z",
+      "startedAt": "2026-12-23T11:01:36.678Z",
+      "finishedAt": "2026-12-23T11:01:36.691Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T1/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T10:31:12.424Z",
+          "at": "2026-12-23T11:01:36.691Z",
           "by": "agent:member",
           "note": "T1 完成：按任务文件的验收标准交付，并附上证据文件。"
         }
@@ -48,13 +48,13 @@
       "status": "DONE",
       "assignee": "agent:member",
       "attempts": 1,
-      "startedAt": "2026-12-23T10:31:12.435Z",
-      "finishedAt": "2026-12-23T10:31:12.445Z",
+      "startedAt": "2026-12-23T11:01:36.704Z",
+      "finishedAt": "2026-12-23T11:01:36.717Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T2/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T10:31:12.445Z",
+          "at": "2026-12-23T11:01:36.716Z",
           "by": "agent:member",
           "note": "T2 完成：按任务文件的验收标准交付，并附上证据文件。"
         }
@@ -72,13 +72,13 @@
       "status": "DONE",
       "assignee": "agent:member",
       "attempts": 1,
-      "startedAt": "2026-12-23T10:31:12.455Z",
-      "finishedAt": "2026-12-23T10:31:12.466Z",
+      "startedAt": "2026-12-23T11:01:36.729Z",
+      "finishedAt": "2026-12-23T11:01:36.744Z",
       "evidence": [
         {
           "path": "runs/REQ-001/T3/evidence.md",
           "kind": "log",
-          "at": "2026-12-23T10:31:12.466Z",
+          "at": "2026-12-23T11:01:36.744Z",
           "by": "agent:member",
           "note": "T3 完成：按任务文件的验收标准交付，并附上证据文件。"
         }

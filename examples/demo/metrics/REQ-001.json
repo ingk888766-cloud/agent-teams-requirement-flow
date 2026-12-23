@@ -13,18 +13,9 @@
   },
   "evidenceCount": 3,
   "humanInterventions": 5,
-  "agentActions": 11,
+  "agentActions": 10,
   "gateDenials": 0,
-  "leadTimeMs": 177,
-  "cycleTimeMs": 11,
-  "generatedAt": "2026-12-23T10:59:49.212Z",
-  "vcs": {
-    "repo": "D:\\AAAAAA\\Agent\\agent-teams-requirement-flow\\examples\\demo",
-    "since": "2026-12-23T10:31:12.306Z",
-    "commits": 9,
-    "insertions": 4478,
-    "deletions": 86,
-    "filesChanged": 94,
-    "generatedAt": "2026-12-23T10:59:49.636Z"
-  }
+  "leadTimeMs": 206,
+  "cycleTimeMs": 14,
+  "generatedAt": "2026-12-23T11:01:36.772Z"
 }
