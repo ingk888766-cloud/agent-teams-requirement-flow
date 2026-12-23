@@ -4,7 +4,7 @@
   "description": "SPEC-gated, DAG-ordered requirement delivery for multi-agent teams. Turns a PRD into an approved SPEC, a gate DAG, task files, evidence and metrics — with human approval as the only manual gate — and exports/imports DeepSeek Harness AgentTeams team tasks.",
   "type": "module",
   "license": "MIT",
-  "author": "ingk888766-cloud (ingk888766-cloud)",
+  "author": "ingk888766-cloud",
   "homepage": "https://github.com/ingk888766-cloud/agent-teams-requirement-flow#readme",
   "repository": {
     "type": "git",
