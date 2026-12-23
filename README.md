@@ -30,8 +30,8 @@
 | 整个过程怎么度量？ | **度量** —— 只从状态 + 事件流现算，不自报数字 |
 | 人和 AI 的分界在哪里？ | 人只做两件事：**回答澄清问题、审批 SPEC**；其余由 AI 按门禁执行 |
 
-`agent-teams-requirement-flow` 补的就是这条主线。它的不变量来自一份真实的「AI 全自动需求实现流水线」口述整理
-（把其中的【已述】事实与【推断】【建议】分开写进了 [DESIGN-NOTES](./docs/DESIGN-NOTES.md)），
+`agent-teams-requirement-flow` 补的就是这条主线：它把上面 8 条不变量逐条写成硬约束
+（设计约定、取舍与边界见 [DESIGN-NOTES](./docs/DESIGN-NOTES.md)），
 并为 AgentTeams 的 `TeamTask` 提供了 **导出 / 回填** 适配。
 
 **它不是什么**：不是另一个 Agent 框架，不调用任何模型 API、不内置 LLM。它决定「做什么、按什么顺序做、做完拿什么证明」，
@@ -41,7 +41,7 @@
 
 ## 核心不变量（8 条）→ 实现落点
 
-| # | 不变量（来源：口述整理） | 在这个仓库里怎么强制 |
+| # | 不变量 | 在这个仓库里怎么强制 |
 | --- | --- | --- |
 | 1 | **单一入口** | 只有 CLI / 库能改 `state.json`（原子写 + CLI 级 workspace 互斥锁）；每个动作追加一行 `context/<ID>/events.jsonl` |
 | 2 | **ID 贯穿** | `REQ-001` 贯穿 `requirements/` `specs/` `gates/` `tasks/` `runs/` `context/` `metrics/` |
@@ -189,11 +189,9 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ## 设计有据
 
-- **来源**：B 站视频《公司正式宣布开始AI自动化实现需求，可能真的要说拜拜啦》（`BV1Rex26dEWF`）口述整理稿。
-- **哪些是事实**：统一入口、物料仓、ID 贯穿、SPEC 唯一人工审批、DAG 门禁、AI 执行剩余流程、上下文沉淀、平台度量 —— 见
-  [DESIGN-NOTES](./docs/DESIGN-NOTES.md) §1。
-- **哪些是本项目的选择**：CLI + 零依赖、JSON 而非 YAML、SPEC 审批 hash、证据必需、事件重放审计、AgentTeams 适配 —— 见 §2。
-- **没做的**：代码行数 / Bug / 人工介入的自动采集（需接 VCS/CI）、Jira/GitLab 的 MCP 打通、自动 code review（AgentTeams 自带）。
+- **不变量**：8 条不变量是本项目自己定的设计约定，逐条落到代码与测试 —— 见 [DESIGN-NOTES](./docs/DESIGN-NOTES.md) §1。
+- **设计取舍**：CLI + 零依赖、JSON 而非 YAML、SPEC 审批 hash、证据必需、事件重放审计、AgentTeams 适配 —— 见 §2。
+- **边界**：代码行数 / Bug / 人工介入的自动采集（需接 VCS/CI）、Jira/GitLab 的 MCP 打通、自动 code review（AgentTeams 自带）没做，
   见 §3。
 
 ---

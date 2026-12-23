@@ -46,7 +46,7 @@
 
 ## 3. 与「AI 全自动需求实现流水线」8 条不变的对照
 
-| 不变量（口述整理 §4） | 本仓库落点 | 状态 |
+| 不变量 | 本仓库落点 | 状态 |
 | --- | --- | --- |
 | 单一入口 | 所有状态变更只经 CLI/库；每动作写 `events.jsonl` | ✅ |
 | ID 贯穿 | `REQ-001` 贯穿 requirements/specs/gates/tasks/runs/context/metrics | ✅ |

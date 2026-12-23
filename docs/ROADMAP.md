@@ -14,7 +14,7 @@
 把 state / gate / task 状态 / evidence / metrics / 最近事件合成一份 `runs/<ID>/report.md`（或 stdout）。
 不写状态（除可选 `--out`），便于贴进站会/工单。测试：输出包含每个 task 状态与证据路径。
 
-### 0.7 · CI 指标接入（补口述里的 Bug / 人工介入）
+### 0.7 · CI 指标接入（Bug / 人工介入）
 - 解析 JUnit XML（`--junit <path>`）→ `testsTotal/testsFailed/testsSkipped` 写入 metrics；
 - 可选：`github` 适配（读取 Actions run / PR 数）与 `gitlab` 适配（MR 数）——均为"给了才调"的外部命令行，不进主链。
 - 反作弊口径：只从原始记录算，不接受自报数字。

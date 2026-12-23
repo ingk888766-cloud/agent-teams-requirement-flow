@@ -31,7 +31,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 - `SPEC_READY → SPEC_APPROVED` 只能由人类（`--by` 不以 `agent:` 开头）。
 - `SPEC_APPROVED → TASKS_READY` 前必须核对 `sha256(SPEC) == approvedHash`。
 - `BLOCKED / FAILED` 可以重新 `start`（attempts + 1），不会绕过依赖检查。
-- 没有 reopen / undo：已 DONE 的 Task 不能回退（对应口述里的「人不能扭转门禁状态」）。
+- 没有 reopen / undo：已 DONE 的 Task 不能回退（人不能扭转门禁状态）。
 
 ## 3. 物料仓布局
 
