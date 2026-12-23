@@ -8,10 +8,10 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 48 / pass 48 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 50 / pass 50 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（10/10 检查） |
-| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **96.19%** · branches 72.96% · functions 95.06%（bin + plugin + src，2026-12-23 20:18 运行） |
+| 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **96.24%** · branches 73.63% · functions 95.06%（bin + plugin + src，2026-12-23 20:25 运行） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
 | 演示度量 | `examples/demo/metrics/REQ-001.json` | `completion: 1`, `humanInterventions: 5`, `agentActions: 10`, `gateDenials: 0` |
 | AgentTeams 同步演示 | `node scripts/demo-team-sync.mjs` | `reconciled.completed: ["T1"]`, `skipped: T2(in_progress), T3(pending)`, `phase: DONE`, `auditOk: true` |
@@ -21,7 +21,7 @@
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
 | 代码量 | `src/*.ts`（15 个文件）+ `plugin/index.js` | 约 2,200 行 src + 约 220 行 plugin（无运行时依赖） |
 
-## 2. 测试覆盖（48 个用例）
+## 2. 测试覆盖（50 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
@@ -35,6 +35,7 @@
 - **CLI 补充（2）**：qa / spec show / spec revise / status 列表 / next；export-team、reconcile-team（dry + --apply）、block / fail / complete。
 - **spec（4）**：澄清启发式（缺什么问什么）；parseSpecTasks 空/非法 JSON；approveSpec 拒无任务块的 SPEC；renderTaskFile。
 - **store（5）**：init 重复/未初始化错误；ID 分配与校验；unknown id / 空事件；workspace 相对路径与越界；过期锁（>60 s）被替换。
+- **CLI 错误路径（2）**：未知命令 / 缺参数 / 未知 ID；approve 缺 --by；start 未知任务；complete 缺 --evidence（均 exit 1）。
 - **JUnit（2）**：parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 注入 `tests`，不带时无 `tests`。
 - **看板（2）**：renderBoard 多需求行（含 ready / blocked）；空工作区提示。
 

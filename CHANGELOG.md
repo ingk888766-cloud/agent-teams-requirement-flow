@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 — 2026-12-23
+
+### Tests
+
+- 50 `node:test` cases (was 48): CLI error paths (unknown command, missing flags, unknown id, approve without `--by`,
+  start unknown task, complete without evidence -> exit 1).
+- Coverage: lines 96.24% · branches 73.63% · functions 95.06%.
+
 ## 0.11.0 — 2026-12-23
 
 ### Tests
