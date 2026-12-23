@@ -25,6 +25,7 @@ import {
 } from "../src/workflow.ts";
 import { generateMetrics } from "../src/metrics.ts";
 import { auditRequirement } from "../src/audit.ts";
+import { renderReport } from "../src/report.ts";
 import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
 
 export const name = "requirement-flow";
@@ -84,10 +85,10 @@ export function apply(ctx, config = {}) {
       "需求流水线（SPEC 审批 + 门禁 DAG + Task + 证据 + 度量 + 审计）。按 action 调用：" +
       "bind（绑定 PRD 到需求 ID）→ clarify（生成澄清问题）→ answer（人回答）→ spec-draft（生成 SPEC）→ " +
       "spec-approve（必须 --by 人类，唯一人工审批点）→ plan（按 SPEC 生成门禁 DAG 与 Task 文件）→ " +
-      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / export-team / reconcile-team / status。" +
+      "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / export-team / reconcile-team / status。" +
       "状态机：DRAFT → CLARIFYING → SPEC_READY → SPEC_APPROVED → TASKS_READY → RUNNING → (BLOCKED|FAILED) → DONE。",
     properties: {
-      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | export-team | reconcile-team" },
+      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | export-team | reconcile-team" },
       workspace: { type: "string", description: "reqflow 物料仓目录（缺省用插件配置 workspace 或当前 cwd）" },
       id: { type: "string", description: "需求 ID，如 REQ-001" },
       title: { type: "string", description: "bind：需求标题" },
@@ -177,6 +178,9 @@ export function apply(ctx, config = {}) {
         }
         case "metrics": {
           return oneLine(generateMetrics(ws, loadState(ws, id), { git: args.git === true }));
+        }
+        case "report": {
+          return renderReport(ws, id);
         }
         case "audit": {
           const rep = auditRequirement(ws, id);

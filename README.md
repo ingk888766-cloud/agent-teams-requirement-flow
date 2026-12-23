@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 29 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 31 tests passing
 
 ---
 
@@ -100,6 +100,7 @@ reqflow status REQ-001              # 阶段 / 就绪任务 / 阻塞原因
 reqflow metrics REQ-001             # metrics/REQ-001.json
 reqflow metrics REQ-001 --git       # 附加 git log 统计（commits / insertions / deletions / filesChanged）
 reqflow audit REQ-001               # 10 项检查逐条核对；失败 exit 1
+reqflow report REQ-001              # 只读 Markdown 需求报告（stdout；--out 写文件）
 
 reqflow export-team REQ-001         # 导出 AgentTeams 形状的 tasks → context/REQ-001/agent-teams-export.json
 ```
@@ -126,6 +127,7 @@ DRAFT ─▶ CLARIFYING ─▶ SPEC_READY ─▶ SPEC_APPROVED ─▶ TASKS_READ
 | 拆分 + 门禁 | `plan` | `gates/<ID>.gate.json`（DAG 校验：唯一 / 依赖 / 无环）+ `tasks/<ID>/T*.md` |
 | 执行 | `start` / `complete` / `block` / `fail` | 门禁检查 → 任务状态 → 证据 → `events.jsonl` |
 | 度量 / 审计 | `metrics` / `audit` | `metrics/<ID>.json`（`--git` 附 git 统计）+ 10 项检查逐条核对（事件重放） |
+| 报告 | `report` | 只读 Markdown（阶段/任务/证据/度量/审计；`--out` 写文件） |
 | 团队适配 | `export-team` / `reconcile-team` | `agent-teams-export.json`；读 `team.json` 回填（`--apply`，仍走门禁） |
 
 ### 三条硬门禁
@@ -198,8 +200,8 @@ metrics/REQ-001.json               度量（从 state + events 现算）
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 29
-ℹ pass 29
+ℹ tests 31
+ℹ pass 31
 ℹ fail 0
 ```
 
@@ -211,6 +213,7 @@ $ node --test "test/*.test.ts"
 - `test/plugin.test.ts` — DSH 插件（mock ctx）：注册 `requirement_flow`、审批流程、门禁拒绝、证据必需、完成 + 审计
 - `test/lock.test.ts` — 锁：外部持有 → busy；同进程可重入（嵌套调用不阻塞）；调用结束释放
 - `test/vcs.test.ts` — gitStats（commits / insertions / deletions / filesChanged / `--since`）；`generateMetrics --git` 才注入 `vcs` 字段
+- `test/report.test.ts` — 只读 Markdown 报告（TASKS_READY → DONE，含证据/审计 ok 10/10）；CLI `report` 与 `--out`
 
 `examples/demo` 的审计结果：`ok: true`（10/10 项检查通过）。
 
@@ -243,6 +246,7 @@ src/
   store.ts                 workspace 布局、state 原子写、events.jsonl 追加、CLI workspace 互斥锁
   metrics.ts               度量（只从 state + events 计算）
   audit.ts                 10 项检查（含事件重放与 event-seq）
+  report.ts                只读 Markdown 需求报告
   team-adapter.ts          AgentTeams TeamTask 导出 / team.json 回填
   demo.ts                  端到端演示脚本
 test/                      node:test 测试（5 个文件，21 个用例）

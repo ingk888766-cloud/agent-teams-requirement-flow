@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-12-23
+
+### Added
+
+- **Read-only requirement report**: `reqflow report <ID> [--out <file.md>]` renders one Markdown page from state, gate, task statuses, evidence, metrics and the latest events (no mutation). `renderReport(dir, id)` in `src/report.ts`; plugin action `report`.
+
+### Docs
+
+- `docs/WALKTHROUGH.md` (real CLI outputs) and `docs/ROADMAP.md`; linked from both READMEs.
+
+### Tests
+
+- 31 `node:test` cases (was 29): renderReport lifecycle and CLI report / --out.
+
 ## 0.5.0 — 2026-12-23
 
 ### Added

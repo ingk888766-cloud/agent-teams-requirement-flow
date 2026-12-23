@@ -2,7 +2,7 @@
  * reqflow CLI. Zero dependencies; every command prints JSON so it can be piped.
  * Exit codes: 0 ok · 1 usage/state error · 2 gate denied.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -33,6 +33,7 @@ import {
 } from "./workflow.ts";
 import { generateMetrics } from "./metrics.ts";
 import { auditRequirement } from "./audit.ts";
+import { renderReport } from "./report.ts";
 import { exportTeamFragment, reconcileTeam } from "./team-adapter.ts";
 import { runDemo } from "./demo.ts";
 import type { Evidence, TaskInput } from "./types.ts";
@@ -107,6 +108,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   fail <ID> --task <T> --reason "..."                mark a task FAILED (can be restarted)
   metrics <ID> [--git] [--since <ISO>]               write metrics/<ID>.json and print it (--git adds git log stats)
   audit <ID>                                         verify invariants; exit 1 if any check fails
+  report <ID> [--out <file.md>]                      read-only markdown summary (state, tasks, evidence, metrics, audit)
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
@@ -298,6 +300,20 @@ export function runCli(argv: string[]): number {
         const report = auditRequirement(wd, id);
         print(report);
         return report.ok ? 0 : 1;
+      }
+      case "report": {
+        const id = pos[1];
+        if (!id) throw new FlowError("usage: reqflow report <ID> [--out <file.md>]", 1);
+        const md = renderReport(wd, id);
+        const out = one(flags, "out");
+        if (out) {
+          const abs = resolve(out);
+          writeFileSync(abs, md, "utf8");
+          process.stdout.write(`wrote ${abs}\n`);
+        } else {
+          process.stdout.write(md);
+        }
+        return 0;
       }
       case "export-team": {
         const id = pos[1];

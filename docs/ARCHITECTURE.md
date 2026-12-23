@@ -88,10 +88,12 @@ metrics/<ID>.json
 全部由 `computeMetrics(state, events)` 现算，不落任何自报数字。
 可选 `metrics --git [--since ISO]`：从 `git log --numstat` 加 `vcs` 字段（commits / insertions / deletions / filesChanged / since），只在显式给 `--git` 且 workspace 是 git 仓库时调用 git（`src/vcs.ts`）。
 
+只读报告：`renderReport(dir, id)`（`src/report.ts`）把状态 / 任务 / 证据 / 度量 / 审计合成一份 Markdown；CLI `report <ID> [--out file.md]`；不写任何状态。
+
 ## 8. 测试
 
-`node --test test/*.test.ts`：29 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
-证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计。
+`node --test test/*.test.ts`：31 个测试覆盖 DAG 校验、状态机各阶段、审批规则、门禁拒绝（exit 2）、
+证据必需、fail/retry、SPEC 篡改检测、审计、AgentTeams 导出/回填（含乱序拒绝）、CLI 端到端、DSH 插件（mock ctx）、workspace 锁（CLI 级 + workflow 级可重入）、--version、VCS 统计、只读报告。
 
 ## 9. DSH 插件封装（可选）
 
