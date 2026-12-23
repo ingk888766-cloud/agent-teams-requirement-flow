@@ -259,7 +259,8 @@ reconcile-team`）。它只是一层薄适配，逻辑全在 `src/`；`package.j
 - 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**真实 DSH profile 加载已实测**（headless profile）：
   `dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
   `dsh --profile headless --json` 调用 `requirement_flow {action:"status", workspace:"examples/demo"}`
-  返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。web profile 未改动；可选、不影响 CLI 使用。
+  返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。
+- 运行台路由：在干净的 `web2` profile（默认 web 模板 + 本插件）实测 `GET /requirement-flow/` → 200（HTML）、`GET /requirement-flow/api/state` → 200（`workspace` = examples/demo，REQ-001 DONE）；截图 `test` 同款。**主人正在用的 web profile 未改动**。
 
 ## 项目结构
 
