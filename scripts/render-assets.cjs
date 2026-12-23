@@ -5,9 +5,8 @@ const { pathToFileURL } = require('url');
 
 let pw;
 for (const name of [
-  process.env.PW_CORE,
+  process.env.PW_CORE, // optional: absolute path to a playwright-core install
   'playwright-core',
-  'D:/AAAAAA/Agent/身体运行台-1214-R3/node_modules/playwright-core',
 ].filter(Boolean)) {
   try { pw = require(name); break; } catch { /* keep looking */ }
 }
