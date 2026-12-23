@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0 — 2026-12-23
+
+### Tests
+
+- 53 `node:test` cases (was 50): relative `--workspace` + `board`; `metrics --git` only adds `vcs` in a git repo when asked;
+  `spec approve` rejects an invalid task block.
+- Coverage: lines 96.47% · branches 73.90% · functions 95.06%.
+
 ## 0.12.0 — 2026-12-23
 
 ### Tests
