@@ -215,8 +215,10 @@ reconcile-team`）。它只是一层薄适配，逻辑全在 `src/`；`package.j
 
 - 安装：把本包作为 DSH 插件装进所用 profile（例如 `dsh plugin --profile web add link:<本仓库路径>`），重启 `dsh web` 后，
   会话里会出现 `requirement_flow` 工具；队长的使用顺序与人用 CLI 完全一致。
-- 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**在真实 DSH profile 里的加载**尚未在本机实测
-  （需要宿主 Node ≥ 22.18 以直接加载 `src/*.ts`），所以标为可选、不影响 CLI 使用。
+- 状态：插件逻辑有 `test/plugin.test.ts`（mock ctx）覆盖；**真实 DSH profile 加载已实测**（headless profile）：
+  `dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
+  `dsh --profile headless --json` 调用 `requirement_flow {action:"status", workspace:"examples/demo"}`
+  返回 `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…）。web profile 未改动；可选、不影响 CLI 使用。
 
 ## 项目结构
 

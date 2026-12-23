@@ -102,8 +102,10 @@ reconcile-team`). It is a thin adapter over `src/`; `package.json`'s `dsh.bundle
 
 - Install it into a profile (e.g. `dsh plugin --profile web add link:<this repo>`), restart `dsh web`, and a captain
   session can call `requirement_flow` — same order and gates as the CLI.
-- Status: covered by `test/plugin.test.ts` (mock ctx); loading in a real DSH profile is not verified on this machine
-  yet (needs host Node ≥ 22.18 to import `src/*.ts` directly).
+- Status: covered by `test/plugin.test.ts` (mock ctx) and **verified in a real DSH headless profile**:
+  `dsh plugin --profile headless add link:<repo>` → `--dump-config` lists `requirement-flow` →
+  `dsh --profile headless --json` calls `requirement_flow {action:"status", workspace:"examples/demo"}` and gets
+  `REQ-001 · DONE · 导出需求状态看板` (session-1f882441…). The web profile was not touched.
 
 ## Verify
 

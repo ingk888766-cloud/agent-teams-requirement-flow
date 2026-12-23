@@ -7,8 +7,9 @@
 - **Optional DSH plugin** (`plugin/`): registers the `requirement_flow` tool (action-driven:
   `bind / clarify / answer / spec-draft / spec-approve / spec-revise / plan / start / complete / block / fail /
   status / metrics / audit / export-team / reconcile-team`) as a thin adapter over `src/`. Ships a
-  `dsh.bundle.patch` (`plugin/cordis.patch.yml`). Covered by `test/plugin.test.ts` with a mock ctx;
-  loading in a real DSH profile is not verified on this machine yet.
+  `dsh.bundle.patch` (`plugin/cordis.patch.yml`). Covered by `test/plugin.test.ts` with a mock ctx and verified in a
+  real DSH headless profile (link install; `requirement_flow {action:"status"}` → `REQ-001 · DONE · 导出需求状态看板`,
+  session-1f882441…; the web profile was not touched).
 - README badges (CI, release, license) and package metadata (`repository`, `homepage`, `bugs`, `author`).
 - `.github/workflows/test.yml` runs the suite, the demo and the audit on Node 22.18 and 24.
 

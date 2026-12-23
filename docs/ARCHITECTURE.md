@@ -106,4 +106,6 @@ package.json             "dsh": { "bundle": { "patch": "./plugin/cordis.patch.ym
 - 工具只做「参数 → workflow 函数 → 文本」的翻译，不含业务逻辑；门禁、审批、证据规则与 CLI 完全同源（同一份 `src/`）。
 - 错误处理：workflow 抛出的 `FlowError`（例如 `gate denied: T2 is blocked by T1`）被包装成 `{ ok:false, text }`，
   会话里的 agent 看得到被拒原因。
-- 安装是否成功取决于宿主：需要宿主 Node ≥ 22.18（直接 import `src/*.ts`）。本机仅用 mock ctx 验证了注册与行为。
+- 安装是否成功取决于宿主：需要宿主 Node ≥ 22.18（直接 import `src/*.ts`）。本机已用 mock ctx + 真实 DSH headless profile
+  两路验证：`dsh plugin --profile headless add link:<repo>` → `--dump-config` 出现 `requirement-flow` →
+  `dsh --profile headless --json` 调用 `requirement_flow {action:"status"}` 返回 `REQ-001 · DONE · 导出需求状态看板`。
