@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 — 2026-12-23
+
+### Added
+
+- **Performance smoke** `scripts/bench.mjs [N]`: builds a chain of N tasks (default 120, up to 2000), plans it,
+  starts+completes each task with an evidence file, then times audit / team export / report / board.
+  N=120 on the dev box: plan 246 ms, 120 steps 3402 ms (28.35 ms/task), audit 20 ms, export 3 ms, report 18 ms.
+
 ## 0.13.0 — 2026-12-23
 
 ### Tests

@@ -262,7 +262,7 @@ src/
 test/                      node:test 测试（5 个文件，21 个用例）
 docs/                      ARCHITECTURE.md / DESIGN-NOTES.md / INTEGRATION.md / assets/pipeline.svg
 examples/demo/             跑完的真实物料仓
-scripts/                   pipeline 图生成 + 渲染脚本
+scripts/                   pipeline 图生成 + 渲染脚本 + bench.mjs（性能烟测）
 ```
 
 ---

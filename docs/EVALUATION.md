@@ -12,6 +12,7 @@
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（10/10 检查） |
 | 覆盖率 | `node --test --experimental-test-coverage "test/*.test.ts"` | lines **96.47%** · branches 73.90% · functions 95.06%（bin + plugin + src，2026-12-23 20:29 运行） |
+| 性能烟测 | `node scripts/bench.mjs 120` | 120 任务链：plan 246 ms · 120×(start+complete) 3402 ms（28.35 ms/任务）· audit 20 ms · export 3 ms · report 18 ms · auditOk true（本机 20:33） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
 | 演示度量 | `examples/demo/metrics/REQ-001.json` | `completion: 1`, `humanInterventions: 5`, `agentActions: 10`, `gateDenials: 0` |
 | AgentTeams 同步演示 | `node scripts/demo-team-sync.mjs` | `reconciled.completed: ["T1"]`, `skipped: T2(in_progress), T3(pending)`, `phase: DONE`, `auditOk: true` |
