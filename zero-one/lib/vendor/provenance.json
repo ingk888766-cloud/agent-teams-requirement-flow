@@ -1,0 +1,43 @@
+{
+  "schema": "company/vendor-provenance-v1",
+  "generatedAt": "2026-11-16T06:52:10.475Z",
+  "author": "recovery-engineer; packaged unchanged by company-host-support",
+  "sources": [
+    {
+      "file": "personas.mjs",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\personas.mjs",
+      "bytes": 17089,
+      "sha256": "8356e26751a075288200f8b22d0553304bf6ec2139ca6bf61b86c8cdb4d7ce29"
+    },
+    {
+      "file": "store.mjs",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\store.mjs",
+      "bytes": 44428,
+      "sha256": "62e06f3c6376ca4be4f028c51dac5078e09ed6f6c577b5c3aa45cc16fdf78757"
+    },
+    {
+      "file": "roster.mjs",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\roster.mjs",
+      "bytes": 1524,
+      "sha256": "70c657900495983c28e6cb4dd2100805f6de4bd7c1ca09d392f1b58889a634d2"
+    },
+    {
+      "file": "owners.json",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\owners.json",
+      "bytes": 24967,
+      "sha256": "501adb2e136f47bc0b2e988a0499d29e2301067491b15737e573d910eb3ffdb3"
+    },
+    {
+      "file": "knowledge.mjs",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\knowledge.mjs",
+      "bytes": 1400,
+      "sha256": "157b0f7cb516d3d156476efac41763eaed458369019259fc5a772b7c79a8c545"
+    },
+    {
+      "file": "knowledge.json",
+      "source": "<home>\Desktop\\WS2\\_work\\zero-one-company\\evolution\\member-memory\\knowledge.json",
+      "bytes": 10982,
+      "sha256": "7b93226f50f44ff8dabad330b2a896192a8fd0a7ffc143c699c201f3e9b39c75"
+    }
+  ]
+}

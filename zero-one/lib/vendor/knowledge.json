@@ -1,0 +1,275 @@
+{
+  "schema": "member-memory/knowledge-v1",
+  "statement": "项目实施知识，来源支持而非独立能力验收；支持身份不是公司新岗位（supportIdentity 只留痕，不增加主体）。",
+  "subjectCount": 12,
+  "cards": [
+    {
+      "ownerId": "goushi",
+      "scene": "dispatch:backend",
+      "title": "乐观并发控制",
+      "text": "更新带 expected revision；若当前 pointer.revision 不同则拒绝，不能用最后写入覆盖并发作者。",
+      "check": "并发写前带 revision；冲突时返回 REVISION_CONFLICT 而不是覆盖。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "if (pointer.revision !== revision)"
+      }
+    },
+    {
+      "ownerId": "hengce",
+      "scene": "dispatch:architecture",
+      "title": "可追踪的派生索引",
+      "text": "索引是正文的派生投影：重建前把上一版索引与关系留档，比较新增/删除节点和边，不删除原经验。",
+      "check": "重建后对比 added/removed 节点与边，并确认 snapshots/ 下旧索引仍可读。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "await writeImmutable(path.join(snapshotDir, 'previous-index.json')"
+      }
+    },
+    {
+      "ownerId": "hengtu",
+      "scene": "dispatch:ui",
+      "title": "公共图谱最小暴露",
+      "text": "公共镜像只发布岗位元数据；私有正文和来源引文留在逐读者鉴权 API，图谱节点与边须同时满足可见范围。",
+      "check": "公共视图核对：无私有正文、无逐字引文，节点和边同一可见范围。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/neuron-bridge.mjs",
+        "sha256": "0c5b0cf1c916f20eb25181afff9df5c3b1f3b52e6fe882a8f670bd8e1346237b",
+        "quote": "const entries = [];"
+      }
+    },
+    {
+      "ownerId": "hengyan",
+      "scene": "dispatch:release",
+      "title": "候选与现役证据",
+      "text": "安装候选文件不能证明现役生效；用相同故障日志复现旧版与候选，确认归档 hash 一致，并分开记录部署后验证。",
+      "check": "发布记录分“候选通过/现役回读”两栏；只写候选通过不算上线。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/runtime/verify.mjs",
+        "sha256": "cb2d2b522a39ed12a1d85eb25cb27feb7c5aadc6d1b07480e7a99fad06575a35",
+        "quote": "fileUnchanged: sha256(after) === liveLogHash"
+      }
+    },
+    {
+      "ownerId": "hengzhang",
+      "scene": "dispatch:cost",
+      "title": "计量未知与可追溯",
+      "text": "收据仅保留已观测的非负有限数字；不要用未返回的 token 或 duration 编造费用；未知费用保留 unknown，报价另有计价依据。",
+      "check": "费用只按已返回数字计；缺数写 unknown，不四舍五入成 0。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/runtime/candidate/core.mjs",
+        "sha256": "7ff3253a5e8c93caf2c876b60aeee3c1a7a96af956f6518d3ab8209d4ce7b890",
+        "quote": "if (Number.isFinite(record[key]) && record[key] >= 0)"
+      }
+    },
+    {
+      "ownerId": "mingjian",
+      "scene": "dispatch:quality-review",
+      "title": "审阅对象绑定",
+      "text": "审阅必须绑定当前 revision 与 revisionHash；四项检查、可复跑命令和非作者身份只是证据记录，Host 仍须验证身份与实际执行收据。",
+      "check": "审阅前比对 revision/revisionHash；作者自审直接判不通过。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "revisionHash: record.revisionHash,"
+      }
+    },
+    {
+      "ownerId": "shenxing",
+      "scene": "dispatch:security",
+      "title": "授权根与路径逃逸",
+      "text": "词法路径前缀不能阻止符号链接逃逸；必须对真实路径做相对关系判断，只允许真实授权根以内来源。",
+      "check": "给来源路径先 realpath，再做相对关系判断；越界即拒。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "const actual = await fs.realpath(candidate);"
+      }
+    },
+    {
+      "ownerId": "shouheng",
+      "scene": "dispatch:runtime",
+      "title": "历史无损的日志滚动",
+      "text": "收据达到容量后归档原字节并继续追加；旧段保留，有界 recent 不等同完整历史检索。",
+      "check": "触顶后确认旧段字节未改（hash 相同），新段可追加且读取只取有界尾窗。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/runtime/candidate/core.mjs",
+        "sha256": "7ff3253a5e8c93caf2c876b60aeee3c1a7a96af956f6518d3ab8209d4ce7b890",
+        "quote": "await fs.rename(actual, target);"
+      }
+    },
+    {
+      "ownerId": "shouheng",
+      "scene": "dispatch:runtime",
+      "title": "收据分段与锁恢复",
+      "text": "日志追加达到容量后归档原字节并新建活动段；跨进程持锁串行，不自动抢占崩溃锁，需核持锁进程。",
+      "check": "遇到锁文件先核持锁 pid/token，不自动删除；确认崩溃后再按授权清理。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/runtime/candidate/core.mjs",
+        "sha256": "7ff3253a5e8c93caf2c876b60aeee3c1a7a96af956f6518d3ab8209d4ce7b890",
+        "quote": "code:'NEURON_RECEIPT_BUSY'"
+      }
+    },
+    {
+      "ownerId": "shouheng",
+      "scene": "dispatch:runtime",
+      "title": "临时支持收据恢复",
+      "text": "追加失败先在隔离副本复现；滚动保留历史字节，独立进程锁超时明确报错，不自动删除别人的锁。",
+      "check": "复现先在副本；修复后核对旧段 hash 与新的追加行。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "supportIdentity": "recovery-engineer",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/runtime/candidate/core.mjs",
+        "sha256": "7ff3253a5e8c93caf2c876b60aeee3c1a7a96af956f6518d3ab8209d4ce7b890",
+        "quote": "await fs.rename(actual, target);"
+      }
+    },
+    {
+      "ownerId": "zero-one",
+      "scene": "dispatch:coordination",
+      "title": "来源与状态分层",
+      "text": "自动收据只证明检索操作；经验须先送审再由作者批准共享，不把 observed 当能力验收。",
+      "check": "看收据只当“发生过”；要能力结论必须找到非作者审阅记录。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "claim.status !== 'observed'"
+      }
+    },
+    {
+      "ownerId": "zero-one",
+      "scene": "neuron:memory-owner",
+      "title": "身份先于记忆",
+      "text": "动手前先读自己的身份卡与场景绑定；记忆写入只限本人场景目录，不替别的场景决定。",
+      "check": "读身份卡与场景绑定，确认面板/会话/可写目录后再写记忆。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/owners.json",
+        "sha256": "501adb2e136f47bc0b2e988a0499d29e2301067491b15737e573d910eb3ffdb3",
+        "quote": "\"canonical\": \"zero-one\""
+      }
+    },
+    {
+      "ownerId": "zhiheng",
+      "scene": "dispatch:ux",
+      "title": "过期共享的交互",
+      "text": "授权到期后读接口返回拒绝，列表不展示旧条目；界面应把无权限与不存在/空数据分开，不保留缓存中的旧正文。",
+      "check": "过期条目列表不出现；403 与空列表分开提示。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "Date.parse(latest.expiresAt) <= Date.parse(now())"
+      }
+    },
+    {
+      "ownerId": "zhixu",
+      "scene": "dispatch:memory",
+      "title": "证据片段有效性",
+      "text": "来源先 realpath 确认授权根，读字节算 SHA256，再定位逐字引文 UTF16 区间；源文件变化须重新取证。",
+      "check": "写入前核 sha256 与 start/end 区间；源文件一变就重取，不用旧引文。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "const start = text.indexOf(quote);"
+      }
+    },
+    {
+      "ownerId": "zhixu",
+      "scene": "dispatch:memory",
+      "title": "临时支持证据记忆",
+      "text": "接续实现不授予原岗位私有记忆；仅自己写回，来源限制在已授权根，送审权限由作者显式授予。",
+      "check": "支持身份写记忆仍走本人 owner；不得读写成员私有正文。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "supportIdentity": "recovery-engineer",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/member-memory/store.mjs",
+        "sha256": "d3b16fdcbfc941a84d3864ac373616e73af0e33919a9a6a892472dddd3714055",
+        "quote": "if (actorId !== ownerId)"
+      }
+    },
+    {
+      "ownerId": "hengji",
+      "scene": "dispatch:mechanical",
+      "title": "机械验证分账",
+      "text": "机械结构交付必须把计算、仿真、估算、实物试验、认证分开记录，互相不顶替；没有真实设备模型/图纸/制造文件时只算岗位定义。",
+      "check": "查交付里每一类证据是否分账；没有实物/仪器/记录时实物项写 NOT_RUN，不写通过。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/company-plugin/sources/hengji/mechanical-ROLE-CARD.md",
+        "sha256": "85fd49f1397f41c2e12d5a6cc5827447ceb4ee1c0a35936cdad0c5a79182a8bc",
+        "quote": "计算、仿真、估算、实物试验、认证分别记录，不互相顶替。"
+      }
+    },
+    {
+      "ownerId": "hengji",
+      "scene": "dispatch:electrical",
+      "title": "电气正确性不由岗位名担保",
+      "text": "电路资料只能证明资料与边界；电气正确性、EMC、热、可靠性、安全须由非作者、具备资质的人结合实物、仪器与适用标准核验。",
+      "check": "查是否有非作者评审记录、仪器与适用标准条件；缺任意一项写未验证，不用“能通信”代替。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/company-plugin/sources/hengji/circuit-CIRCUIT-ROLE.md",
+        "sha256": "42f3766ea59f0e24e13f094c1fd276afc672be68fae3de1bed660fb76e6e7df7",
+        "quote": "电气正确性、EMC、热、可靠性、法规和人身安全必须由具备对应经验/资质的非作者评审，并结合实物、仪器和适用标准核验。"
+      }
+    },
+    {
+      "ownerId": "hengji",
+      "scene": "dispatch:embedded",
+      "title": "仿真与实机分账",
+      "text": "仿真通过不证明真实稳定或人身安全；控制周期与本地安全机制由合适固件/设备平台与合资格人士负责。",
+      "check": "查是否有 SIL/HIL/实机分层记录；只有仿真时不得写实机通过，也不得把日志当制动/断能证据。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/company-plugin/sources/hengji/control-ROLE-AND-ADMISSION.md",
+        "sha256": "d4cc63ce686ffc91debd74f0498116f6f046c026eb2bd269080fe6334738c242",
+        "quote": "仿真通过不证明真实稳定或人身安全。"
+      }
+    },
+    {
+      "ownerId": "hengji",
+      "scene": "dispatch:electrical",
+      "title": "替代料逐项重算",
+      "text": "替代料必须逐项重算供电、电平、时序、热、布局和保护，不能只看封装或名义参数。",
+      "check": "查 BOM 替代记录是否逐项重算并保留来源；缺项写待核，不按封装兼容直接替换。",
+      "checkStatus": "derived",
+      "status": "source-supported",
+      "source": {
+        "path": "<local>/_work/zero-one-company/evolution/company-plugin/sources/hengji/circuit-CIRCUIT-ROLE.md",
+        "sha256": "42f3766ea59f0e24e13f094c1fd276afc672be68fae3de1bed660fb76e6e7df7",
+        "quote": "任何替代料必须逐项重算供电、电平、时序、热、布局和保护，不能只看封装或名义参数。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Zero One company-evolution plugin — DSH bundle patch (template).
+# Fill the placeholders (<...>) with your own paths before enabling:
+#   workspace            your DSH workspace root (where .agent-teams/<teamId>/team.json lives)
+#   evidenceRoots        roots of the evidence files referenced by the knowledge cards
+#   teamId               the AgentTeams/Zero One team id
+#   dataRoot             where the plugin keeps its state (graph history, receipts, member memory)
+#   additionalStateRoots allowed state roots (must include dataRoot)
+#   supportBindings      sessionId -> owner label bindings (one per owner session; optional)
+- insert:
+    - id: zero-one-company-evolution
+      name: 'zero-one-company-evolution'
+      config:
+        workspace: '<your workspace, e.g. D:/my-workbench>'
+        evidenceRoots:
+          - '<evidence root, e.g. D:/my-workbench/_work/zero-one-company>'
+        teamId: '<teamId, e.g. zero-one-company>'
+        dataRoot: '<data root, e.g. D:/my-workbench/_work/zero-one-company/evolution/company-plugin/data>'
+        additionalStateRoots:
+          - '<parent of dataRoot>'
+        userApprovalOwner: zero-one
+        autonomousReviewPolicy:
+          enabled: true
+          purpose: 'zero-one-company project evidence summary, internal sharing only'
+          reviewers: [mingjian]
+          readers: [hengce, goushi, zhixu, shouheng, mingjian, zhiheng, shenxing, hengzhang, hengyan, hengtu]
+        supportBindings: []

@@ -1,0 +1,12 @@
+{
+  "name": "zero-one-company-evolution",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero One Collective Intelligence: evidence-backed company knowledge, isolated member experience, and the live Harness neuron graph (Growth Neurons).",
+  "exports": { ".": "./index.js", "./client": "./client.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["index.js", "client.js", "styles.css", "evidence-roots.js", "lib/**", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "scripts": { "test:host": "node --test test/host.test.mjs" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" }, "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-locale"] } }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.0 — 2026-12-23
+
+### Added
+
+- **`zero-one/` — the Zero One company-evolution plugin itself** (the Collective Intelligence / Growth Neurons panel):
+  11-owner roster, evidence-backed knowledge, private experience with review gates, Growth Neurons client
+  (`client.js` + `styles.css`), host tool `zero_one_company` (`index.js`), locale, icon. Local absolute paths were
+  replaced with placeholders; `cordis.patch.yml` is a template (workspace / evidenceRoots / teamId / dataRoot).
+
 ## 0.21.0 — 2026-12-23
 
 ### Added

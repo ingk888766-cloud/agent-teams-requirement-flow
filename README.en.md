@@ -10,7 +10,7 @@
 ![release](https://img.shields.io/github/v/release/ingk888766-cloud/agent-teams-requirement-flow)
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 
-`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 68 tests passing
+`node ≥ 22.18` · zero runtime dependencies · TypeScript (native type stripping) · MIT · 69 tests passing
 
 ## Why
 
@@ -46,7 +46,7 @@ The adapter dispatches tasks to the Zero One owners (`zero-one-export`) and read
 
 ```bash
 node bin/reqflow.js demo examples/demo        # PRD → DONE: evidence, metrics, audit, Zero One dispatch
-node --test "test/*.test.ts"                  # 68 tests: DAG, state machine, gates, audit failure paths, plan-override guard, adapter, plugin, lock, vcs, junit, report, board, spec, store, CLI
+node --test "test/*.test.ts"                  # 69 tests: DAG, state machine, gates, audit failure paths, plan-override guard, adapter, plugin, lock, vcs, junit, report, board, spec, store, CLI
 node scripts/demo-zero-one-sync.mjs           # Zero One sync demo: export -> board tasks -> reconcile -> audit
 npm install -g . && reqflow help              # optional CLI install
 ```
@@ -93,6 +93,13 @@ Zero-dependency dashboard: `reqflow serve [--port 4180] [--workspace <dir>]` -> 
 Requirement list on the left; tasks / 10-item audit / metrics / recent events on the right; refreshes every 3 s.
 The DSH plugin registers the same page at `/requirement-flow/` on the host web server.
 
+## Zero One team plugin (`zero-one/`)
+
+The Zero One Collective Intelligence / Growth Neurons panel itself is in `zero-one/` — vendored from the owner's `zero-one-company-evolution` plugin:
+11-owner roster, evidence-backed knowledge (`lib/vendor/knowledge.json`), private experience + review gates (`lib/experience.js`, `lib/service.js`),
+the Growth Neurons client (`client.js` + `styles.css`) and the host tool `zero_one_company` (`index.js`).
+Local absolute paths are replaced by `<local>/` / `<home>/`; `cordis.patch.yml` is a template (fill workspace / evidenceRoots / teamId / dataRoot).
+
 ## Zero One team adapter
 
 - `zero-one-export <ID> [--owners owners.json]` → `context/<ID>/zero-one-dispatch.json`: each task mapped to a Zero One owner
@@ -124,8 +131,8 @@ zero-one-reconcile`). It is a thin adapter over `src/`; `package.json`'s `dsh.bu
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 68
-ℹ pass 68
+ℹ tests 69
+ℹ pass 69
 ℹ fail 0
 ```
 

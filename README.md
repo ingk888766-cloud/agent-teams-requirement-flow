@@ -11,7 +11,7 @@
 ![license](https://img.shields.io/badge/license-MIT-0B7285)
 ![node](https://img.shields.io/badge/node-%E2%89%A522.18-5B4CF0)
 
-`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 68 tests passing
+`node ≥ 22.18` · 零运行时依赖 · TypeScript（原生类型剥离）· MIT · 69 tests passing
 
 ---
 
@@ -62,7 +62,7 @@ Zero One 公司团队（owner 岗位：零壹 / 衡策 / 构实 / 知序 / 守�
 # 1. 跑一遍完整演示（PRD → DONE，含证据 / 度量 / 审计 / Zero One 派工）
 node bin/reqflow.js demo examples/demo
 
-# 2. 跑测试（68 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、运行台、CLI 端到端）
+# 2. 跑测试（69 个用例：DAG、状态机、审批、门禁拒绝、证据、审计、适配器、运行台、CLI 端到端）
 node --test "test/*.test.ts"
 
 # 3.（可选）安装成命令
@@ -176,6 +176,21 @@ node bin/reqflow.js serve --workspace examples/demo --port 4185
 
 同一张页面也由 DSH 插件注册在宿主路由 `/requirement-flow/` 上（插件 `config.workspace` 或 cwd 决定看哪个物料仓）。
 
+## Zero One 团队插件（`zero-one/`）
+
+图片里那个 **Zero One Collective Intelligence / Growth Neurons** 面板的本体就在仓库里：`zero-one/`（来自主人的 `zero-one-company-evolution` 插件，随仓库发布）。
+
+- **owner 名册（11 岗位）**：零壹 / 衡策 / 构实 / 知序 / 守衡 / 明鉴 / 知衡 / 慎行 / 衡账 / 衡图 / 衡验（role、scenes、capabilities、boundaries、routing）
+- **证据支撑的知识**：`lib/vendor/knowledge.json`（知识卡 → 来源 + 引文 + sha256），`lib/source.js` 校验来源
+- **成员经验**：私有经验 → `request-review` → 独立复核 → `publish`（`lib/experience.js`、`lib/service.js`）
+- **Growth Neurons 图**：`client.js` + `styles.css`（DSH web 客户端面板：owners / 知识网络 / sources & revisions / growth history / autonomy ledger）
+- **宿主插件**：`index.js`（工具 `zero_one_company`：snapshot / read / context / remember / revise / review / request-review / publish / rebuild）
+- **DSH 接入**：`package.json` 的 `dsh.bundle.patch` → `cordis.patch.yml`（模板：填 `workspace / evidenceRoots / teamId / dataRoot` 即可用）
+
+隐私清洗：本地绝对路径统一替换为 `<local>/`、`<home>/`，cordis 配置是模板占位符（原路径 / sessionId 不随仓库发布）。
+
+需求流水线怎么接它（[docs/INTEGRATION.md](./docs/INTEGRATION.md)）：`zero-one-export` 派工 → `zero-one-push` 写进 Zero One 的 `team.json` 任务板 → owner 完成后 `zero-one-reconcile` 回填（completed 且依赖全 DONE），证据落 `runs/<ID>/<T>/zero-one-output.md`。
+
 ## 与 Zero One 公司团队结合（owner 岗位）
 
 Zero One Collective Intelligence（`zero-one-company-evolution`）的 owner 名册（11）：
@@ -206,8 +221,8 @@ Zero One Collective Intelligence（`zero-one-company-evolution`）的 owner 名�
 
 ```
 $ node --test "test/*.test.ts"
-ℹ tests 68
-ℹ pass 68
+ℹ tests 69
+ℹ pass 69
 ℹ fail 0
 ```
 
