@@ -8,5 +8,6 @@ export * from "./vcs.ts";
 export * from "./junit.ts";
 export * from "./audit.ts";
 export * from "./report.ts";
+export * from "./board.ts";
 export * from "./team-adapter.ts";
 export { runDemo } from "./demo.ts";

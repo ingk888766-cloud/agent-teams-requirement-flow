@@ -26,6 +26,7 @@ import {
 import { generateMetrics } from "../src/metrics.ts";
 import { auditRequirement } from "../src/audit.ts";
 import { renderReport } from "../src/report.ts";
+import { renderBoard } from "../src/board.ts";
 import { exportTeamFragment, reconcileTeam } from "../src/team-adapter.ts";
 
 export const name = "requirement-flow";
@@ -88,7 +89,7 @@ export function apply(ctx, config = {}) {
       "start（依赖未全 DONE 会被拒）→ complete（必带 summary 与存在的证据文件）→ metrics / audit / report / export-team / reconcile-team / status。" +
       "状态机：DRAFT → CLARIFYING → SPEC_READY → SPEC_APPROVED → TASKS_READY → RUNNING → (BLOCKED|FAILED) → DONE。",
     properties: {
-      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | export-team | reconcile-team" },
+      action: { type: "string", description: "bind | clarify | answer | spec-draft | spec-approve | spec-revise | plan | start | complete | block | fail | status | metrics | audit | report | board | export-team | reconcile-team" },
       workspace: { type: "string", description: "reqflow 物料仓目录（缺省用插件配置 workspace 或当前 cwd）" },
       id: { type: "string", description: "需求 ID，如 REQ-001" },
       title: { type: "string", description: "bind：需求标题" },
@@ -182,6 +183,9 @@ export function apply(ctx, config = {}) {
         }
         case "report": {
           return renderReport(ws, id);
+        }
+        case "board": {
+          return renderBoard(ws);
         }
         case "audit": {
           const rep = auditRequirement(ws, id);

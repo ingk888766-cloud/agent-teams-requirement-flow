@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — 2026-12-23
+
+### Added
+
+- **Read-only multi-requirement board**: `reqflow board` renders one Markdown table row per requirement
+  (phase, done/total, ready tasks, blocked tasks); `renderBoard(dir)` in `src/board.ts`; plugin action `board`.
+
+### Tests
+
+- 36 `node:test` cases (was 33): board rows (multi-requirement, empty workspace); lock concurrency test
+  (two CLI `start` processes on the same task -> exactly one succeeds, attempts stays 1).
+
 ## 0.7.0 — 2026-12-23
 
 ### Added

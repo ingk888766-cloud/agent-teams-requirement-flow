@@ -34,6 +34,7 @@ import {
 import { generateMetrics } from "./metrics.ts";
 import { auditRequirement } from "./audit.ts";
 import { renderReport } from "./report.ts";
+import { renderBoard } from "./board.ts";
 import { exportTeamFragment, reconcileTeam } from "./team-adapter.ts";
 import { runDemo } from "./demo.ts";
 import type { Evidence, TaskInput } from "./types.ts";
@@ -109,6 +110,7 @@ Usage: reqflow <command> [arguments] [--workspace <dir>] [--actor <id>] [--json]
   metrics <ID> [--git] [--since <ISO>] [--junit <file>]   write metrics/<ID>.json (--git adds git log stats, --junit adds test counts)
   audit <ID>                                         verify invariants; exit 1 if any check fails
   report <ID> [--out <file.md>]                      read-only markdown summary (state, tasks, evidence, metrics, audit)
+  board                                              read-only markdown table of all requirements (phase, done, ready, blocked)
   export-team <ID>                                   AgentTeams-shaped tasks fragment
   reconcile-team <ID> --file <team.json> [--apply]   read an AgentTeams team.json, align completed tasks
   demo [dir]                                         run the full demo into a fresh directory
@@ -300,6 +302,10 @@ export function runCli(argv: string[]): number {
         const report = auditRequirement(wd, id);
         print(report);
         return report.ok ? 0 : 1;
+      }
+      case "board": {
+        process.stdout.write(renderBoard(wd));
+        return 0;
       }
       case "report": {
         const id = pos[1];

@@ -8,7 +8,7 @@
 
 | 项 | 命令 / 位置 | 读数 |
 | --- | --- | --- |
-| 测试 | `node --test "test/*.test.ts"` | **tests 33 / pass 33 / fail 0**（约 4–6 s） |
+| 测试 | `node --test "test/*.test.ts"` | **tests 36 / pass 36 / fail 0**（约 4–6 s） |
 | 演示 | `node bin/reqflow.js demo examples/demo` | `phase: DONE`, `tasks: 3`, `evidence: 3`, `auditOk: true` |
 | 演示审计 | `node bin/reqflow.js audit REQ-001 --workspace examples/demo` | `ok: true`（10/10 检查） |
 | 演示事件 | `examples/demo/context/REQ-001/events.jsonl` | 16 条：bound 1 · clarified 1 · answered 3 · spec_drafted 1 · spec_approved 1 · plan_created 1 · task_started 3 · task_completed 3 · requirement_done 1 · team_exported 1 |
@@ -18,9 +18,9 @@
 | 发布 | GitHub Releases | `v0.1.0`、`v0.2.0` |
 | DSH 插件（mock） | `test/plugin.test.ts` | 2 个用例：注册 + 审批流 + 门禁拒绝 + 证据必需 + 完成审计 |
 | DSH 插件（真实 headless profile） | `dsh plugin --profile headless add link:<repo>` → `dsh --profile headless --json …` | `requirement_flow {action:"status", workspace:"…/examples/demo"}` → tool_result `REQ-001 · DONE · 导出需求状态看板`（session-1f882441…） |
-| 代码量 | `src/*.ts`（14 个文件）+ `plugin/index.js` | 约 2,100 行 src + 约 210 行 plugin（无运行时依赖） |
+| 代码量 | `src/*.ts`（15 个文件）+ `plugin/index.js` | 约 2,200 行 src + 约 220 行 plugin（无运行时依赖） |
 
-## 2. 测试覆盖（33 个用例）
+## 2. 测试覆盖（36 个用例）
 
 - **DAG（4）**：合法 DAG；重复 id / 未知依赖 / 自依赖 / 环；拓扑序；任务验收标准必填。
 - **状态机（8）**：阶段推进；未审批不能 plan；agent 身份不能审批；门禁拒绝（exit 2 + `gate_denied`）；完成需要 RUNNING + summary + 存在证据；全任务按序完成 → DONE；fail/retry 与 block；审批后改 SPEC 使审批失效 + `spec revise` 升 gen。
@@ -28,10 +28,11 @@
 - **AgentTeams 适配（5）**：导出字段与依赖；不带 `--apply`；带 `--apply` 回填 + 证据落盘；乱序（T2 在 T1 前 completed）被拒；不重复完成。
 - **CLI 端到端（4）**：`demo` 全链路（含产物文件存在性）；`init → … → audit` 全链路，`GATE DENIED` 退出码 2，无证据 complete 被拒；`--version`；workspace 锁被占 → busy（exit 1）。
 - **DSH 插件（2）**：mock ctx 注册 + 审批流；门禁拒绝 + 证据必需 + 完成 + audit + metrics + export-team。
-- **锁（2）**：外部持有 `.reqflow.lock` → workflow 调用 fast-fail busy；同进程可重入（嵌套 start/complete 成功）且调用后释放。
+- **锁（3）**：外部持有 `.reqflow.lock` → workflow 调用 fast-fail busy；同进程可重入（嵌套 start/complete 成功）且调用后释放；两个并发 CLI `start` 同一任务 → 恰好一个成功（attempts=1）。
 - **VCS 统计（2）**：gitStats（commits / insertions / deletions / filesChanged / `--since` 过滤）；isGitRepo + `generateMetrics --git` 注入 `vcs`，不带 `--git` 时无 `vcs`。
 - **报告（2）**：renderReport 只读 Markdown（TASKS_READY→DONE，含证据路径与审计 ok 10/10）；CLI `report` 与 `--out`。
 - **JUnit（2）**：parseJunit 汇总 testsuite 属性；`generateMetrics --junit` 注入 `tests`，不带时无 `tests`。
+- **看板（2）**：renderBoard 多需求行（含 ready / blocked）；空工作区提示。
 
 ## 3. 与「AI 全自动需求实现流水线」8 条不变的对照
 
@@ -52,4 +53,4 @@
 - **Jira / GitLab / 日志系统的 MCP 打通**：没有做；由 AgentTeams 与外部 MCP 负责。
 - **DSH web profile 里安装插件**：未测；只在 headless profile 上实测（web profile 是主人在用的环境，未动）。
 - **Windows 之外的运行**：CI 在 ubuntu-latest 上跑过测试、demo、audit（Node 22.18 与 24），通过；未在 macOS 上跑。
-- **并发写**：CLI 级与库级（workflow 写函数）都持可重入的 workspace 互斥锁（`.reqflow.lock`，60 s 过期，`REQFLOW_LOCK_TIMEOUT_MS` 默认 3000 ms，超时 → busy）。真实多进程并发压力未跑（只有单进程 re-entry 与外部持锁 two 用例）。
+- **并发写**：CLI 级与库级（workflow 写函数）都持可重入的 workspace 互斥锁（`.reqflow.lock`，60 s 过期，`REQFLOW_LOCK_TIMEOUT_MS` 默认 3000 ms，超时 → busy）。已有「外部持锁 → busy」「同进程重入」「两个并发 CLI start 恰好一个成功」用例；更大规模压测未跑。
